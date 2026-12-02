@@ -14,6 +14,7 @@ import {
 import { apiDownload, apiGet, apiPost } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useClinic } from '../context/ClinicContext';
+import { useLanguage } from '../context/LanguageContext';
 import type { BackupRestoreSummary, BackupRun, BackupTableStat } from '../types';
 import { formatDateTime12 } from '../utils/date';
 import './AdminBackup.css';
@@ -41,6 +42,7 @@ function totalRows(counts: Record<string, number>) {
 }
 
 export default function AdminBackup() {
+  const { t } = useLanguage();
   const { token } = useAuth();
   const { refresh } = useClinic();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -179,18 +181,18 @@ export default function AdminBackup() {
     <div className="backup-page">
       <div className="page-header backup-page-header">
         <div>
-          <h1 className="page-title">Backup &amp; Restore</h1>
-          <p className="page-subtitle">Export or restore clinic data.</p>
+          <h1 className="page-title">{t('Backup & Restore')}</h1>
+          <p className="page-subtitle">{t('Export or restore clinic data.')}</p>
         </div>
         <button type="button" className="btn btn-secondary" onClick={() => void load()} disabled={busy || loading}>
-          <RefreshCw size={15} className={loading ? 'backup-spin' : ''} /> Refresh
+          <RefreshCw size={15} className={loading ? 'backup-spin' : ''} /> {t('Refresh')}
         </button>
       </div>
 
       {message && (
         <div className={`backup-message ${message.type}`} role="status">
           {message.type === 'error' ? <AlertTriangle size={16} /> : message.type === 'success' ? <CheckCircle2 size={16} /> : <ShieldCheck size={16} />}
-          <span>{message.text}</span>
+          <span>{t(message.text)}</span>
         </div>
       )}
 
@@ -200,8 +202,8 @@ export default function AdminBackup() {
           <div className="backup-card-head">
             <div className="backup-icon"><Database size={18} /></div>
             <div>
-              <h2>Create snapshot</h2>
-              <p>Every core table in one checksummed JSON file.</p>
+              <h2>{t('Create snapshot')}</h2>
+              <p>{t('Every core table in one checksummed JSON file.')}</p>
             </div>
           </div>
 
@@ -209,10 +211,10 @@ export default function AdminBackup() {
             {tables.map(entry => (
               <div className="backup-table-row" key={entry.table}>
                 <span>{entry.label}<code>{entry.table}</code></span>
-                <strong>{entry.missing ? 'missing' : entry.rows.toLocaleString()}</strong>
+                <strong>{entry.missing ? t('missing') : entry.rows.toLocaleString()}</strong>
               </div>
             ))}
-            {!tables.length && <div className="backup-empty">{loading ? 'Reading table sizes…' : 'No tables available.'}</div>}
+            {!tables.length && <div className="backup-empty">{loading ? t('Reading table sizes…') : t('No tables available.')}</div>}
           </div>
 
           <div className="backup-options">
@@ -220,33 +222,33 @@ export default function AdminBackup() {
               <input type="checkbox" checked={includeUsers} onChange={event => setIncludeUsers(event.target.checked)} />
               <span className="backup-option-content">
                 <span className="backup-option-title">
-                  <strong>Include staff accounts</strong>
-                  <span className="backup-option-badge sensitive">Sensitive</span>
+                  <strong>{t('Include staff accounts')}</strong>
+                  <span className="backup-option-badge sensitive">{t('Sensitive')}</span>
                 </span>
-                <small id="backup-staff-help">Includes staff login records and password hashes. Store the downloaded file encrypted and access-restricted.</small>
+                <small id="backup-staff-help">{t('Includes staff login records and password hashes. Store the downloaded file encrypted and access-restricted.')}</small>
               </span>
             </label>
             <label className={`backup-option ${includeAudit ? 'selected' : ''}`}>
               <input type="checkbox" checked={includeAudit} onChange={event => setIncludeAudit(event.target.checked)} />
               <span className="backup-option-content">
                 <span className="backup-option-title">
-                  <strong>Include audit &amp; security logs</strong>
-                  <span className="backup-option-badge optional">Optional · Larger file</span>
+                  <strong>{t('Include audit & security logs')}</strong>
+                  <span className="backup-option-badge optional">{t('Optional · Larger file')}</span>
                 </span>
-                <small id="backup-audit-help">Adds historical security events and audit entries to the snapshot.</small>
+                <small id="backup-audit-help">{t('Adds historical security events and audit entries to the snapshot.')}</small>
               </span>
             </label>
           </div>
 
           <div className="backup-actions">
             <button type="button" className="btn btn-primary" onClick={() => void handleExport()} disabled={busy}>
-              <Download size={16} /> {exporting ? 'Preparing…' : 'Download backup'}
+              <Download size={16} /> {t(exporting ? 'Preparing…' : 'Download backup')}
             </button>
           </div>
 
           <p className="backup-note">
             <ShieldCheck size={14} />
-            {lastExport ? `Last export ${formatWhen(lastExport.created_at)} by ${lastExport.actor || 'an administrator'}.` : 'No export recorded yet.'}
+            {lastExport ? `${t('Last export')} ${formatWhen(lastExport.created_at)} ${t('by')} ${lastExport.actor || t('an administrator')}.` : t('No export recorded yet.')}
           </p>
         </section>
 
@@ -255,8 +257,8 @@ export default function AdminBackup() {
           <div className="backup-card-head">
             <div className="backup-icon backup-icon-warn"><Upload size={18} /></div>
             <div>
-              <h2>Restore from backup</h2>
-              <p>Validate first; nothing is written during a dry run.</p>
+              <h2>{t('Restore from backup')}</h2>
+              <p>{t('Validate first; nothing is written during a dry run.')}</p>
             </div>
           </div>
 
@@ -270,8 +272,8 @@ export default function AdminBackup() {
           />
           <label htmlFor="backup-file" className="backup-dropzone">
             <FileJson size={22} />
-            <strong>{file ? file.name : 'Choose a backup file'}</strong>
-            <span>{file ? `${totalRows(file.counts).toLocaleString()} rows · created ${formatWhen(file.createdAt)}` : 'JSON files only'}</span>
+            <strong>{file ? file.name : t('Choose a backup file')}</strong>
+            <span>{file ? `${totalRows(file.counts).toLocaleString()} ${t('rows')} · ${t('created')} ${formatWhen(file.createdAt)}` : t('JSON files only')}</span>
           </label>
 
           {file && (
@@ -280,15 +282,15 @@ export default function AdminBackup() {
                 <label className={`backup-mode ${mode === 'merge' ? 'selected' : ''}`}>
                   <input type="radio" name="restore-mode" checked={mode === 'merge'} onChange={() => setMode('merge')} />
                   <span>
-                    <strong>Merge</strong>
-                    <small>Keep current data and insert or update matching records.</small>
+                    <strong>{t('Merge')}</strong>
+                    <small>{t('Keep current data and insert or update matching records.')}</small>
                   </span>
                 </label>
                 <label className={`backup-mode ${mode === 'replace' ? 'selected' : ''}`}>
                   <input type="radio" name="restore-mode" checked={mode === 'replace'} onChange={() => setMode('replace')} />
                   <span>
-                    <strong>Replace</strong>
-                    <small>Delete the tables in this file, then load the snapshot.</small>
+                    <strong>{t('Replace')}</strong>
+                    <small>{t('Delete the tables in this file, then load the snapshot.')}</small>
                   </span>
                 </label>
               </div>
@@ -297,13 +299,13 @@ export default function AdminBackup() {
                 <div className="backup-warning">
                   <AlertTriangle size={16} />
                   <div>
-                    <strong>This replaces live clinic data.</strong>
-                    <p>Type <code>REPLACE</code> below to confirm. Your own active administrator account must exist in the file.</p>
+                    <strong>{t('This replaces live clinic data.')}</strong>
+                    <p>{t('Type REPLACE below to confirm. Your own active administrator account must exist in the file.')}</p>
                     <input
                       value={confirmation}
                       onChange={event => setConfirmation(event.target.value)}
                       placeholder="REPLACE"
-                      aria-label="Type REPLACE to confirm"
+                      aria-label={t('Type REPLACE to confirm')}
                     />
                   </div>
                 </div>
@@ -311,7 +313,7 @@ export default function AdminBackup() {
 
               <div className="backup-actions">
                 <button type="button" className="btn btn-secondary" onClick={() => void handleValidate()} disabled={busy}>
-                  <ShieldCheck size={15} /> {validating ? 'Validating…' : 'Validate file'}
+                  <ShieldCheck size={15} /> {t(validating ? 'Validating…' : 'Validate file')}
                 </button>
                 <button
                   type="button"
@@ -319,7 +321,7 @@ export default function AdminBackup() {
                   onClick={() => void handleRestore()}
                   disabled={busy || (mode === 'replace' && confirmation.trim().toUpperCase() !== 'REPLACE')}
                 >
-                  <Upload size={15} /> {restoring ? 'Restoring…' : mode === 'replace' ? 'Replace database' : 'Import backup'}
+                  <Upload size={15} /> {t(restoring ? 'Restoring…' : mode === 'replace' ? 'Replace database' : 'Import backup')}
                 </button>
               </div>
             </>
@@ -333,9 +335,9 @@ export default function AdminBackup() {
           <div className="backup-card-head">
             <div className="backup-icon backup-icon-ok"><CheckCircle2 size={18} /></div>
             <div>
-              <h2>{validation.dryRun ? 'Validation result' : 'Restore result'}</h2>
+              <h2>{t(validation.dryRun ? 'Validation result' : 'Restore result')}</h2>
               <p>
-                {validation.dryRun ? 'No changes were written.' : 'Database restored.'} Mode: {validation.mode}. Finished {formatWhen(validation.finishedAt)}.
+                {t(validation.dryRun ? 'No changes were written.' : 'Database restored.')} {t('Mode')}: {t(validation.mode)}. {t('Finished')} {formatWhen(validation.finishedAt)}.
               </p>
             </div>
           </div>
@@ -353,8 +355,8 @@ export default function AdminBackup() {
                 <div className="backup-table-row" key={table}>
                   <span>{table}</span>
                   <strong>
-                    {result.applied ?? 0} applied
-                    {result.removed ? ` · ${result.removed} removed` : ''}
+                    {result.applied ?? 0} {t('applied')}
+                    {result.removed ? ` · ${result.removed} ${t('removed')}` : ''}
                   </strong>
                 </div>
               ))}
@@ -367,8 +369,8 @@ export default function AdminBackup() {
         <div className="backup-card-head">
           <div className="backup-icon"><History size={18} /></div>
           <div>
-            <h2>Backup history</h2>
-            <p>Exports, validation runs and completed restores.</p>
+            <h2>{t('Backup history')}</h2>
+            <p>{t('Exports, validation runs and completed restores.')}</p>
           </div>
         </div>
 
@@ -376,28 +378,28 @@ export default function AdminBackup() {
           <table>
             <thead>
               <tr>
-                <th>When</th>
-                <th>Type</th>
-                <th>Actor</th>
-                <th>Rows</th>
-                <th>Status</th>
+                <th>{t('When')}</th>
+                <th>{t('Type')}</th>
+                <th>{t('Actor')}</th>
+                <th>{t('Rows')}</th>
+                <th>{t('Status')}</th>
               </tr>
             </thead>
             <tbody>
               {history.length === 0 ? (
-                <tr><td colSpan={5} className="backup-empty">No backup activity recorded yet.</td></tr>
+                <tr><td colSpan={5} className="backup-empty">{t('No backup activity recorded yet.')}</td></tr>
               ) : history.map(entry => (
                 <tr key={entry.id}>
                   <td>{formatWhen(entry.created_at)}</td>
                   <td>
-                    <span className={`backup-kind ${entry.kind}`}>{entry.kind === 'export' ? 'Export' : 'Import'}</span>
-                    {entry.mode && <small className="backup-kind-mode">{entry.mode}</small>}
+                    <span className={`backup-kind ${entry.kind}`}>{t(entry.kind === 'export' ? 'Export' : 'Import')}</span>
+                    {entry.mode && <small className="backup-kind-mode">{t(entry.mode)}</small>}
                   </td>
                   <td>{entry.actor || '—'}</td>
                   <td>{totalRows(entry.counts).toLocaleString()}</td>
                   <td>
                     <span className={`backup-status ${entry.status}`}>
-                      {entry.dry_run ? 'validated' : entry.status}
+                      {t(entry.dry_run ? 'validated' : entry.status)}
                     </span>
                   </td>
                 </tr>

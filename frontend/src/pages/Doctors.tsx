@@ -4,6 +4,7 @@ import {
   Brain, Eye, Sparkles, HeartPulse
 } from 'lucide-react';
 import './Doctors.css';
+import { useLanguage } from '../context/LanguageContext';
 
 
 const SPEC_ICONS: Record<string, React.ComponentType<{ size?: number; color?: string; className?: string }>> = {
@@ -15,14 +16,15 @@ const SPEC_ICONS: Record<string, React.ComponentType<{ size?: number; color?: st
 };
 
 export default function Doctors() {
+  const { t } = useLanguage();
   const { doctors, appointments, queue, records } = useClinic();
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Medical Staff</h1>
-          <p className="page-subtitle">{doctors.length} doctors</p>
+          <h1 className="page-title">{t('Medical Staff')}</h1>
+          <p className="page-subtitle">{doctors.length} {t('doctors')}</p>
         </div>
       </div>
 
@@ -30,8 +32,8 @@ export default function Doctors() {
         <div className="card">
           <div className="empty-state">
             <div className="empty-state-icon tone-blue"><Stethoscope size={28} /></div>
-            <h5 className="empty-state-title">No doctors on duty</h5>
-            <p className="empty-state-body">There are currently no clinical doctors or specialists registered in the directory.</p>
+            <h5 className="empty-state-title">{t('No doctors on duty')}</h5>
+            <p className="empty-state-body">{t('There are currently no clinical doctors or specialists registered in the directory.')}</p>
           </div>
         </div>
       ) : (
@@ -79,9 +81,9 @@ export default function Doctors() {
                   </div>
                   <div style={{ marginTop: '0.5rem' }}>
                     {d.available ? (
-                      <span className="badge badge-blue"><CheckCircle2 size={10} /> Available</span>
+                      <span className="badge badge-blue"><CheckCircle2 size={10} /> {t('Available')}</span>
                     ) : (
-                      <span className="badge badge-red"><XCircle size={10} /> Unavailable</span>
+                      <span className="badge badge-red"><XCircle size={10} /> {t('Unavailable')}</span>
                     )}
                   </div>
                 </div>
@@ -110,19 +112,19 @@ export default function Doctors() {
                   <div style={{ fontSize: '1.4rem', fontWeight: 800, fontFamily: 'var(--font-heading)', color: 'var(--clr-primary-400)' }}>
                     {apptCount}
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--clr-text-muted)' }}>Total Appts</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--clr-text-muted)' }}>{t('Total Appointments')}</div>
                 </div>
                 <div style={{ flex: 1, textAlign: 'center' }}>
                   <div style={{ fontSize: '1.4rem', fontWeight: 800, fontFamily: 'var(--font-heading)', color: 'var(--clr-primary-400)' }}>
                     {completedCount}
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--clr-text-muted)' }}>Completed</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--clr-text-muted)' }}>{t('Completed')}</div>
                 </div>
                 <div style={{ flex: 1, textAlign: 'center' }}>
                   <div style={{ fontSize: '1.4rem', fontWeight: 800, fontFamily: 'var(--font-heading)', color: 'var(--clr-text-primary)' }}>
                     {d.gender[0]}
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--clr-text-muted)' }}>Gender</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--clr-text-muted)' }}>{t('Gender')}</div>
                 </div>
               </div>
             </div>

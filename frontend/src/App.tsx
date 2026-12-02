@@ -37,6 +37,7 @@ import Notifications       from './pages/Notifications';
 import BannedPage          from './pages/BannedPage';
 import { checkIpBanStatus } from './api/client';
 import { NotificationProvider } from './context/NotificationContext';
+import FormValidation from './components/AdminLTE/FormValidation';
 
 // ── Role permission map ───────────────────────────────────────────
 //
@@ -354,6 +355,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <LanguageProvider>
+        <FormValidation />
         <ThemeProvider>
           <AuthProvider>
             <NetworkProvider>

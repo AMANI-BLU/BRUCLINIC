@@ -6,6 +6,7 @@ import {
 import { apiGet, apiPatch, apiPost } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useNetwork } from '../context/NetworkContext';
+import { useLanguage } from '../context/LanguageContext';
 import { validateTextLength } from '../utils/validation';
 import LoadingButton from '../components/LoadingButton';
 import './Messages.css';
@@ -62,41 +63,41 @@ function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function formatMessageTime(isoString: string): string {
+function formatMessageTime(isoString: string, locale: string): string {
   try {
     const d = new Date(isoString);
-    return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    return d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: true });
   } catch {
     return '';
   }
 }
 
-function formatChatDate(isoString: string): string {
+function formatChatDate(isoString: string, locale: string, t: (text: string) => string): string {
   try {
     const d = new Date(isoString);
     const today = new Date();
     const yesterday = new Date();
     yesterday.setDate(today.getDate() - 1);
 
-    if (d.toDateString() === today.toDateString()) return 'Today';
-    if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    if (d.toDateString() === today.toDateString()) return t('Today');
+    if (d.toDateString() === yesterday.toDateString()) return t('Yesterday');
+    return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   } catch {
-    return 'Recent';
+    return t('Recent');
   }
 }
 
-function formatSnippetTime(isoString: string): string {
+function formatSnippetTime(isoString: string, locale: string, t: (text: string) => string): string {
   try {
     const d = new Date(isoString);
     const now = new Date();
     const isToday = d.toDateString() === now.toDateString();
-    if (isToday) return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    if (isToday) return d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: true });
 
     const diffDays = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 7) return d.toLocaleDateString('en-GB', { weekday: 'short' });
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    if (diffDays === 1) return t('Yesterday');
+    if (diffDays < 7) return d.toLocaleDateString(locale, { weekday: 'short' });
+    return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
   } catch {
     return '';
   }
@@ -110,20 +111,22 @@ function isRecentlyOnline(lastSeenAt?: string | null): boolean {
   return Number.isFinite(timestamp) && Date.now() - timestamp <= PRESENCE_WINDOW_MS;
 }
 
-function formatLastSeen(lastSeenAt?: string | null): string {
-  if (isRecentlyOnline(lastSeenAt)) return 'Online';
-  if (!lastSeenAt) return 'Last seen unavailable';
+function formatLastSeen(lastSeenAt: string | null | undefined, locale: string, t: (text: string) => string): string {
+  if (isRecentlyOnline(lastSeenAt)) return t('Online');
+  if (!lastSeenAt) return t('Last seen unavailable');
   const seen = new Date(lastSeenAt);
-  if (Number.isNaN(seen.getTime())) return 'Last seen unavailable';
+  if (Number.isNaN(seen.getTime())) return t('Last seen unavailable');
   const today = new Date();
   if (seen.toDateString() === today.toDateString()) {
-    return `Last seen today at ${seen.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}`;
+    return `${t('Last seen today at')} ${seen.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: true })}`;
   }
-  return `Last seen ${seen.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} at ${seen.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}`;
+  return `${t('Last seen')} ${seen.toLocaleDateString(locale, { day: 'numeric', month: 'short' })} ${t('at')} ${seen.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: true })}`;
 }
 
 export default function Messages() {
+  const { language, t } = useLanguage();
   const { currentUser, token } = useAuth();
+  const locale = language === 'om' ? 'om-ET' : language === 'am' ? 'am-ET' : 'en';
   const { online } = useNetwork();
   const [contacts, setContacts] = useState<StaffContact[]>([]);
   const [messages, setMessages] = useState<UserMessage[]>([]);
@@ -152,11 +155,11 @@ export default function Messages() {
       setMessages(inbox.data || []);
       setError('');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not sync messages.');
+      setError(cause instanceof Error ? cause.message : t('Could not sync messages.'));
     } finally {
       setLoading(false);
     }
-  }, [online, token]);
+  }, [online, token, t]);
 
   useEffect(() => {
     void loadData();
@@ -284,7 +287,7 @@ export default function Messages() {
       setBody('');
       if (textareaRef.current) textareaRef.current.focus();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not send message.');
+      setError(cause instanceof Error ? cause.message : t('Could not send message.'));
     } finally {
       setSending(false);
     }
@@ -310,7 +313,7 @@ export default function Messages() {
     let currentGroup: UserMessage[] = [];
 
     for (const m of activeMessages) {
-      const messageDate = formatChatDate(m.created_at);
+    const messageDate = formatChatDate(m.created_at, locale, t);
       if (messageDate !== currentDate) {
         if (currentGroup.length > 0) {
           groups.push({ date: currentDate, items: currentGroup });
@@ -327,7 +330,7 @@ export default function Messages() {
     }
 
     return groups;
-  }, [activeMessages]);
+  }, [activeMessages, locale, t]);
 
   return (
     <div className={`tg-page-container ${activeContactId ? 'conversation-open' : ''}`}>
@@ -342,7 +345,7 @@ export default function Messages() {
               <input
                 type="text"
                 className="tg-search-input"
-                placeholder="Search staff, doctor, role…"
+                placeholder={t('Search staff, doctor, role…')}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
               />
@@ -352,13 +355,13 @@ export default function Messages() {
           {/* Filter Tabs */}
           <div className="tg-filter-tabs">
             {[
-              { id: 'all', label: 'All' },
-              { id: 'unread', label: 'Unread', count: totalUnreadAll },
-              { id: 'clinical', label: 'Doctors' },
-              { id: 'reception', label: 'Reception' },
-              { id: 'pharmacy', label: 'Pharmacy' },
-              { id: 'lab', label: 'Lab' },
-              { id: 'admin', label: 'Admin' },
+              { id: 'all', label: t('All') },
+              { id: 'unread', label: t('Unread'), count: totalUnreadAll },
+              { id: 'clinical', label: t('Doctors') },
+              { id: 'reception', label: t('Reception') },
+              { id: 'pharmacy', label: t('Pharmacy') },
+              { id: 'lab', label: t('Lab') },
+              { id: 'admin', label: t('Admin') },
             ].map(tab => (
               <button
                 key={tab.id}
@@ -376,7 +379,7 @@ export default function Messages() {
           <ul className="tg-chat-list">
             {filteredContacts.length === 0 ? (
               <li style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--clr-text-muted)' }}>
-                <p style={{ margin: 0, fontSize: '0.86rem' }}>No staff contacts found</p>
+                <p style={{ margin: 0, fontSize: '0.86rem' }}>{t('No staff contacts found')}</p>
               </li>
             ) : (
               filteredContacts.map(contact => {
@@ -397,14 +400,14 @@ export default function Messages() {
                       <div className="tg-avatar" style={{ backgroundColor: avatarBg }}>
                         {contact.avatar_url ? <img src={contact.avatar_url} alt="" /> : getInitials(contact.name)}
                       </div>
-                      <span className={`tg-online-dot ${contactOnline ? '' : 'offline'}`} title={formatLastSeen(contact.last_seen_at)} />
+                      <span className={`tg-online-dot ${contactOnline ? '' : 'offline'}`} title={formatLastSeen(contact.last_seen_at, locale, t)} />
                     </div>
 
                     <div className="tg-item-info">
                       <div className="tg-item-top">
                           <span className="tg-contact-name">{contact.name}</span>
                         {lastMsg && (
-                          <span className="tg-item-time">{formatSnippetTime(lastMsg.created_at)}</span>
+                          <span className="tg-item-time">{formatSnippetTime(lastMsg.created_at, locale, t)}</span>
                         )}
                       </div>
 
@@ -421,7 +424,7 @@ export default function Messages() {
                             </>
                           ) : (
                             <span style={{ fontStyle: 'italic', opacity: 0.7 }}>
-                              {contact.role_title || contact.role} · {contact.department}
+                              {t(contact.role_title || contact.role)} · {t(contact.department)}
                             </span>
                           )}
                         </span>
@@ -449,8 +452,8 @@ export default function Messages() {
                     type="button"
                     className="btn btn-secondary btn-sm btn-icon tg-back-btn"
                     onClick={() => setActiveContactId('')}
-                    title="Back to chats"
-                    aria-label="Back to chats"
+                    title={t('Back to chats')}
+                    aria-label={t('Back to chats')}
                   >
                     <ArrowLeft size={16} />
                   </button>
@@ -459,19 +462,19 @@ export default function Messages() {
                     <div className="tg-avatar" style={{ backgroundColor: ROLE_COLORS[activeContact.role] || '#2563eb', width: 40, height: 40, fontSize: '0.88rem' }}>
                       {activeContact.avatar_url ? <img src={activeContact.avatar_url} alt="" /> : getInitials(activeContact.name)}
                     </div>
-                    <span className={`tg-online-dot ${activeContactOnline ? '' : 'offline'}`} title={formatLastSeen(activeContact.last_seen_at)} />
+                    <span className={`tg-online-dot ${activeContactOnline ? '' : 'offline'}`} title={formatLastSeen(activeContact.last_seen_at, locale, t)} />
                   </div>
 
                   <div className="tg-header-copy">
                     <h2 className="tg-header-title">
                       <span className="tg-header-name">{activeContact.name}</span>
                       <span className="badge badge-gray tg-header-role">
-                        {activeContact.role_title || activeContact.role}
+                        {t(activeContact.role_title || activeContact.role)}
                       </span>
                     </h2>
                     <p className="tg-header-subtitle">
                       <span className={`tg-online-dot-inline ${activeContactOnline ? '' : 'offline'}`} />
-                      {formatLastSeen(activeContact.last_seen_at)}<span className="tg-header-dept"> · {activeContact.department}</span>
+                      {formatLastSeen(activeContact.last_seen_at, locale, t)}<span className="tg-header-dept"> · {t(activeContact.department)}</span>
                     </p>
                   </div>
                 </div>
@@ -481,11 +484,11 @@ export default function Messages() {
                     type="button"
                     className="btn btn-secondary btn-sm tg-sync-btn"
                     onClick={() => void loadData()}
-                    title="Sync conversation"
-                    aria-label="Sync conversation"
+                    title={t('Sync conversation')}
+                    aria-label={t('Sync conversation')}
                   >
                     <RefreshCw size={14} className={loading ? 'spin' : ''} />
-                    <span className="d-none d-sm-inline ms-1">Sync</span>
+                    <span className="d-none d-sm-inline ms-1">{t('Sync')}</span>
                   </button>
                 </div>
               </div>
@@ -503,9 +506,9 @@ export default function Messages() {
                     <div className="tg-empty-icon" style={{ width: 60, height: 60 }}>
                       <Sparkles size={28} />
                     </div>
-                    <div className="tg-empty-title" style={{ fontSize: '1.05rem' }}>Start conversation</div>
+                    <div className="tg-empty-title" style={{ fontSize: '1.05rem' }}>{t('Start conversation')}</div>
                     <div className="tg-empty-desc">
-                      Send a message to {activeContact.name}.
+                      {t('Send a message to')} {activeContact.name}.
                     </div>
                   </div>
                 ) : (
@@ -525,16 +528,16 @@ export default function Messages() {
                                   {m.sender_name}
                                   {m.sender_role && (
                                     <span style={{ fontSize: '0.66rem', opacity: 0.75, fontWeight: 500 }}>
-                                      ({m.sender_role})
+                                      ({t(m.sender_role_title || m.sender_role)})
                                     </span>
                                   )}
                                 </div>
                               )}
                               <div className="tg-bubble-text">{m.body}</div>
                               <div className="tg-bubble-meta">
-                                <span>{formatMessageTime(m.created_at)}</span>
+                                <span>{formatMessageTime(m.created_at, locale)}</span>
                                 {isOwn && (
-                                  <span title={m.read_at ? `Read at ${new Date(m.read_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}` : 'Delivered'}>
+                                  <span title={m.read_at ? `${t('Read at')} ${new Date(m.read_at).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: true })}` : t('Delivered')}>
                                     {m.read_at ? (
                                       <CheckCheck size={14} color="#ffffff" />
                                     ) : (
@@ -562,7 +565,7 @@ export default function Messages() {
                     className="tg-quick-chip"
                     onClick={() => setBody(tmpl)}
                   >
-                    {tmpl}
+                    {t(tmpl)}
                   </button>
                 ))}
               </div>
@@ -574,7 +577,7 @@ export default function Messages() {
                   className="tg-composer-input"
                   rows={1}
                   maxLength={2000}
-                  placeholder={`Write a message to ${activeContact.name}… (Enter to send, Shift+Enter for new line)`}
+                  placeholder={`${t('Write a message to')} ${activeContact.name}… (${t('Enter to send')}, ${t('Shift+Enter for new line')})`}
                   value={body}
                   onChange={e => setBody(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -587,8 +590,8 @@ export default function Messages() {
                   disabled={sending || !online || !body.trim()}
                   loading={sending}
                   loadingLabel=""
-                  title="Send message (Enter)"
-                  aria-label="Send message"
+                  title={t('Send message (Enter)')}
+                  aria-label={t('Send message')}
                 >
                   <Send size={18} />
                 </LoadingButton>
@@ -600,9 +603,9 @@ export default function Messages() {
               <div className="tg-empty-icon">
                 <MessageSquare size={38} />
               </div>
-              <div className="tg-empty-title">BruClinic Messenger</div>
+              <div className="tg-empty-title">{t('BruClinic Messenger')}</div>
               <div className="tg-empty-desc">
-                Select a colleague to start a chat.
+                {t('Select a colleague to start a chat.')}
               </div>
               <div className="tg-quick-contact-pills">
                 {contacts.slice(0, 5).map(c => (
@@ -612,7 +615,7 @@ export default function Messages() {
                     className="tg-quick-contact-btn"
                     onClick={() => setActiveContactId(c.id)}
                   >
-                    {c.name} ({c.roleTitle || c.role})
+                    {c.name} ({t(c.roleTitle || c.role)})
                   </button>
                 ))}
               </div>

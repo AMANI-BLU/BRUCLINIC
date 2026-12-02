@@ -1,5 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import type { Gender, UserProfile, UserRole } from '../types';
 import {
   Users,
@@ -43,6 +44,7 @@ type StaffEditForm = Pick<UserProfile, 'name' | 'username' | 'role' | 'roleTitle
 };
 
 export default function StaffAccounts() {
+  const { t } = useLanguage();
   const {
     currentUser,
     token,
@@ -458,10 +460,10 @@ export default function StaffAccounts() {
   const roleCount = Object.keys(ROLE_PRESETS).length;
 
   const summaryCards = [
-    { label: 'Total Staff', value: staffList.length, tone: 'info', icon: Users },
-    { label: 'Active', value: activeCount, tone: 'success', icon: UserCheck },
-    { label: 'Inactive', value: inactiveCount, tone: 'danger', icon: UserX },
-    { label: 'Roles', value: `${roleCount} Units`, tone: 'primary', icon: ShieldCheck },
+    { label: t('Total Staff'), value: staffList.length, tone: 'info', icon: Users },
+    { label: t('Active'), value: activeCount, tone: 'success', icon: UserCheck },
+    { label: t('Inactive'), value: inactiveCount, tone: 'danger', icon: UserX },
+    { label: t('Roles'), value: `${roleCount} ${t('Units')}`, tone: 'primary', icon: ShieldCheck },
   ] as const;
 
   return (
@@ -469,8 +471,8 @@ export default function StaffAccounts() {
       {/* ── Page Header matching Patients.tsx ── */}
       <div className="page-header mb-3">
         <div>
-          <h1 className="page-title">Staff Accounts</h1>
-          <p className="page-subtitle">{staffList.length} staff accounts</p>
+          <h1 className="page-title">{t('Staff Accounts')}</h1>
+          <p className="page-subtitle">{staffList.length} {t('staff accounts')}</p>
         </div>
         <button
           type="button"
@@ -483,7 +485,7 @@ export default function StaffAccounts() {
             setShowCreateModal(true);
           }}
         >
-          <UserPlus size={16} /> Add Staff Account
+          <UserPlus size={16} /> {t('Add Staff Account')}
         </button>
       </div>
 
@@ -538,7 +540,7 @@ export default function StaffAccounts() {
           <Search size={16} className="icon" />
           <input
             id="staff-search"
-            placeholder="Search by name, username, department…"
+            placeholder={t('Search by name, username, department…')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -560,7 +562,7 @@ export default function StaffAccounts() {
               className={`pill-tab ${roleFilter === tab.id ? 'active' : ''}`}
               onClick={() => setRoleFilter(tab.id)}
             >
-              {tab.label}
+              {t(tab.label)}
             </button>
           ))}
         </div>
@@ -571,22 +573,22 @@ export default function StaffAccounts() {
         <table>
           <thead>
             <tr>
-              <th>Staff Member</th>
-              <th>Username</th>
-              <th>Role</th>
-              <th>Department</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Gender</th>
-              <th>Status</th>
-              <th style={{ textAlign: 'right' }}>Actions</th>
+              <th>{t('Staff Member')}</th>
+              <th>{t('Username')}</th>
+              <th>{t('Role')}</th>
+              <th>{t('Department')}</th>
+              <th>{t('Email')}</th>
+              <th>{t('Phone')}</th>
+              <th>{t('Gender')}</th>
+              <th>{t('Status')}</th>
+              <th style={{ textAlign: 'right' }}>{t('Actions')}</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
                 <td colSpan={9} style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--clr-text-muted)' }}>
-                  Loading staff directory...
+                  {t('Loading staff directory...')}
                 </td>
               </tr>
             ) : filteredUsers.length === 0 ? (
@@ -594,9 +596,9 @@ export default function StaffAccounts() {
                 <td colSpan={9}>
                   <div className="empty-state">
                     <div className="empty-state-icon tone-blue"><ShieldCheck size={28} /></div>
-                    <h5 className="empty-state-title">No staff accounts found</h5>
+                    <h5 className="empty-state-title">{t('No staff accounts found')}</h5>
                     <p className="empty-state-body">
-                      No staff profiles match your search criteria or role filters. Provision a new user account using the button above.
+                      {t('No staff profiles match your search criteria or role filters. Provision a new user account using the button above.')}
                     </p>
                   </div>
                 </td>
@@ -650,11 +652,11 @@ export default function StaffAccounts() {
                             {user.name}
                             {isSelf && (
                               <span className="badge badge-blue" style={{ fontSize: '0.62rem', marginLeft: '0.4rem', padding: '1px 5px' }}>
-                                You
+                                {t('You')}
                               </span>
                             )}
                           </div>
-                          <div className="patient-sub">{user.roleTitle || user.role}</div>
+                          <div className="patient-sub">{t(user.roleTitle || ROLE_PRESETS[user.role]?.title || user.role)}</div>
                         </div>
                       </div>
                     </td>
@@ -669,7 +671,7 @@ export default function StaffAccounts() {
                       </span>
                     </td>
 
-                    <td>{user.department || '—'}</td>
+                    <td>{user.department ? t(user.department) : '—'}</td>
                     <td>{user.email || '—'}</td>
                     <td>{user.phone || '—'}</td>
                     <td>{user.gender || '—'}</td>
@@ -680,10 +682,10 @@ export default function StaffAccounts() {
                         onClick={() => handleToggleStatus(user)}
                         disabled={togglingId === user.id || isSelf}
                         className={`badge ${isActive ? 'badge-green' : 'badge-gray'}`}
-                        title={isSelf ? 'Cannot deactivate self' : (isActive ? 'Click to deactivate' : 'Click to activate')}
+                        title={t(isSelf ? 'Cannot deactivate self' : (isActive ? 'Click to deactivate' : 'Click to activate'))}
                         style={{ cursor: isSelf ? 'not-allowed' : 'pointer', border: 'none', padding: '0.2rem 0.55rem' }}
                       >
-                        <span>{isActive ? 'Active' : 'Inactive'}</span>
+                        <span>{t(isActive ? 'Active' : 'Inactive')}</span>
                       </button>
                     </td>
 
@@ -771,7 +773,7 @@ export default function StaffAccounts() {
                 className="modal-close-btn"
                 onClick={() => setShowCreateModal(false)}
                 disabled={isSubmitting}
-                aria-label="Close dialog"
+                aria-label={t('Close dialog')}
               >
                 <X size={16} />
               </button>
@@ -787,11 +789,11 @@ export default function StaffAccounts() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                 <div className="form-group">
-                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>Full Name *</label>
+                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>{t('Full Name')} *</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Dr. Amanuel Wario"
+                    placeholder={t('e.g. Dr. Amanuel Wario')}
                     value={formName}
                     className={createFieldClass('formName')}
                     onChange={(e) => {
@@ -801,46 +803,46 @@ export default function StaffAccounts() {
                     onBlur={(e) => { setCreateTouched(p => ({ ...p, formName: true })); validateCreateField('formName', e.target.value); }}
                   />
                   {createTouched['formName'] && createFieldErrors['formName'] && (
-                    <div className="invalid-feedback">{createFieldErrors['formName']}</div>
+                      <div className="invalid-feedback">{t(createFieldErrors['formName'])}</div>
                   )}
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>Username *</label>
+                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>{t('Username')} *</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. drbikila"
+                    placeholder={t('e.g. drbikila')}
                     value={formUsername}
                     className={createFieldClass('formUsername')}
                     onChange={(e) => handleUsernameChange(e.target.value)}
                     onBlur={(e) => { setCreateTouched(p => ({ ...p, formUsername: true })); validateCreateField('formUsername', e.target.value); }}
                   />
                   {createTouched['formUsername'] && createFieldErrors['formUsername'] && (
-                    <div className="invalid-feedback">{createFieldErrors['formUsername']}</div>
+                      <div className="invalid-feedback">{t(createFieldErrors['formUsername'])}</div>
                   )}
                 </div>
-                <div className="alert alert-info py-2 mb-0">The configured default staff password will be assigned. The user must change it at first sign-in.</div>
+                <div className="alert alert-info py-2 mb-0">{t('The configured default staff password will be assigned. The user must change it at first sign-in.')}</div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>Role *</label>
+                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>{t('Role')} *</label>
                   <select
                     value={formRole}
                     onChange={(e) => handleRoleChange(e.target.value as UserRole)}
                   >
-                    <option value="receptionist">Receptionist (Admissions)</option>
-                    <option value="opd">OPD Physician</option>
-                    <option value="emergency">Emergency Specialist</option>
-                    <option value="pharmacy">Pharmacist</option>
-                    <option value="laboratory">Lab Technologist</option>
-                    <option value="ict">ICT Administrator (System &amp; Accounts)</option>
-                    {currentUser?.role !== 'ict' && <option value="admin">Administrator</option>}
+                    <option value="receptionist">{t('Receptionist (Admissions)')}</option>
+                    <option value="opd">{t('OPD Physician')}</option>
+                    <option value="emergency">{t('Emergency Specialist')}</option>
+                    <option value="pharmacy">{t('Pharmacist')}</option>
+                    <option value="laboratory">{t('Lab Technologist')}</option>
+                    <option value="ict">{t('ICT Administrator (System & Accounts)')}</option>
+                    {currentUser?.role !== 'ict' && <option value="admin">{t('Administrator')}</option>}
                   </select>
                 </div>
 
                 <div className="form-grid-2">
                   <div className="form-group">
-                    <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>Role Title</label>
+                    <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>{t('Role Title')}</label>
                     <input
                       type="text"
                       value={formRoleTitle}
@@ -849,7 +851,7 @@ export default function StaffAccounts() {
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>Department</label>
+                    <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>{t('Department')}</label>
                     <input
                       type="text"
                       value={formDept}
@@ -859,7 +861,7 @@ export default function StaffAccounts() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>Email</label>
+                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>{t('Email')}</label>
                   <input
                     type="email"
                     placeholder="staff@bru.edu.et"
@@ -872,13 +874,13 @@ export default function StaffAccounts() {
                     onBlur={(e) => { setCreateTouched(p => ({ ...p, formEmail: true })); validateCreateField('formEmail', e.target.value); }}
                   />
                   {createTouched['formEmail'] && createFieldErrors['formEmail'] && (
-                    <div className="invalid-feedback">{createFieldErrors['formEmail']}</div>
+                      <div className="invalid-feedback">{t(createFieldErrors['formEmail'])}</div>
                   )}
                 </div>
 
                 <div className="form-grid-2">
                   <div className="form-group">
-                    <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>Phone number *</label>
+                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>{t('Phone number')} *</label>
                     <PhoneInput
                       id="create-staff-phone"
                       required
@@ -892,14 +894,14 @@ export default function StaffAccounts() {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>Gender *</label>
+                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>{t('Gender')} *</label>
                     <select
                       required
                       value={formGender}
                       onChange={(e) => setFormGender(e.target.value as Gender)}
                     >
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
+                      <option value="Male">{t('Male')}</option>
+                      <option value="Female">{t('Female')}</option>
                     </select>
                   </div>
                 </div>
@@ -913,18 +915,18 @@ export default function StaffAccounts() {
                   disabled={isSubmitting}
                   style={{ height: 30, fontSize: '0.78rem', padding: '0 0.75rem' }}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
                 <LoadingButton
                   type="submit"
                   className="btn btn-primary btn-sm"
                   disabled={isSubmitting}
                   loading={isSubmitting}
-                  loadingLabel="Saving…"
+                  loadingLabel={t('Saving…')}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', height: 30, fontSize: '0.78rem', padding: '0 0.75rem' }}
                 >
                   <Lock size={13} />
-                  <span>Save Account</span>
+                  <span>{t('Save Account')}</span>
                 </LoadingButton>
               </div>
             </form>
@@ -944,14 +946,14 @@ export default function StaffAccounts() {
             >
               <div className="modal-header pb-2 mb-3" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--clr-border)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700 }}>
-                  <Pencil size={16} className="text-primary" /> Edit Staff Account
+                  <Pencil size={16} className="text-primary" /> {t('Edit Staff Account')}
                 </div>
                 <button
                   type="button"
                   className="modal-close-btn"
                   onClick={() => setEditTargetUser(null)}
                   disabled={savingEdit}
-                  aria-label="Close dialog"
+                  aria-label={t('Close dialog')}
                 >
                   <X size={16} />
                 </button>
@@ -965,7 +967,7 @@ export default function StaffAccounts() {
                 )}
                 <div className="form-grid-2">
                   <div className="form-group">
-                    <label className="form-label">Full name *</label>
+                    <label className="form-label">{t('Full name')} *</label>
                     <input
                       required
                       value={editForm.name}
@@ -977,11 +979,11 @@ export default function StaffAccounts() {
                       onBlur={event => { setEditTouched(p => ({ ...p, name: true })); validateEditField('name', event.target.value); }}
                     />
                     {editTouched['name'] && editFieldErrors['name'] && (
-                      <div className="invalid-feedback">{editFieldErrors['name']}</div>
+                      <div className="invalid-feedback">{t(editFieldErrors['name'])}</div>
                     )}
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Username *</label>
+                    <label className="form-label">{t('Username')} *</label>
                     <input
                       required
                       autoComplete="off"
@@ -994,11 +996,11 @@ export default function StaffAccounts() {
                       onBlur={event => { setEditTouched(p => ({ ...p, username: true })); validateEditField('username', event.target.value); }}
                     />
                     {editTouched['username'] && editFieldErrors['username'] && (
-                      <div className="invalid-feedback">{editFieldErrors['username']}</div>
+                      <div className="invalid-feedback">{t(editFieldErrors['username'])}</div>
                     )}
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Role *</label>
+                    <label className="form-label">{t('Role')} *</label>
                     <select
                       value={editForm.role}
                       onChange={event => {
@@ -1021,15 +1023,15 @@ export default function StaffAccounts() {
                     </select>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Role title *</label>
+                    <label className="form-label">{t('Role title')} *</label>
                     <input required value={editForm.roleTitle} onChange={event => setEditForm(form => ({ ...form, roleTitle: event.target.value }))} />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Department *</label>
+                    <label className="form-label">{t('Department')} *</label>
                     <input required value={editForm.department} onChange={event => setEditForm(form => ({ ...form, department: event.target.value }))} />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Email *</label>
+                    <label className="form-label">{t('Email')} *</label>
                     <input
                       type="email"
                       required
@@ -1042,11 +1044,11 @@ export default function StaffAccounts() {
                       onBlur={event => { setEditTouched(p => ({ ...p, email: true })); validateEditField('email', event.target.value); }}
                     />
                     {editTouched['email'] && editFieldErrors['email'] && (
-                      <div className="invalid-feedback">{editFieldErrors['email']}</div>
+                      <div className="invalid-feedback">{t(editFieldErrors['email'])}</div>
                     )}
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Phone number *</label>
+                    <label className="form-label">{t('Phone number')} *</label>
                     <PhoneInput
                       id="edit-staff-phone"
                       required
@@ -1060,17 +1062,17 @@ export default function StaffAccounts() {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Gender *</label>
+                    <label className="form-label">{t('Gender')} *</label>
                     <select value={editForm.gender || 'Male'} onChange={event => setEditForm(form => ({ ...form, gender: event.target.value as Gender }))}>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
+                      <option value="Male">{t('Male')}</option>
+                      <option value="Female">{t('Female')}</option>
                     </select>
                   </div>
                 </div>
                 <div className="modal-footer pt-3 mt-2" style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', borderTop: '1px solid var(--clr-border)' }}>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditTargetUser(null)} disabled={savingEdit}>Cancel</button>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditTargetUser(null)} disabled={savingEdit}>{t('Cancel')}</button>
                   <LoadingButton type="submit" className="btn btn-primary btn-sm" loading={savingEdit} loadingLabel="Saving…" disabled={savingEdit}>
-                    Save Changes
+                    {t('Save Changes')}
                   </LoadingButton>
                 </div>
               </form>
@@ -1090,14 +1092,14 @@ export default function StaffAccounts() {
           >
             <div className="modal-header pb-2 mb-2" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--clr-border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700, fontSize: '0.95rem' }}>
-                <Key size={15} className="text-warning" /> Reset Password
+                <Key size={15} className="text-warning" /> {t('Reset Password')}
               </div>
               <button
                 type="button"
                 className="modal-close-btn"
                 onClick={() => setShowResetModal(false)}
                 disabled={resetting}
-                aria-label="Close dialog"
+                aria-label={t('Close dialog')}
               >
                 <X size={16} />
               </button>
@@ -1112,11 +1114,11 @@ export default function StaffAccounts() {
               )}
 
               <p style={{ fontSize: '0.78rem', color: 'var(--clr-text-secondary)', marginBottom: '0.75rem' }}>
-                Reset password for <strong>{resetTargetUser.username}</strong> ({resetTargetUser.name}).
+                {t('Reset password for')} <strong>{resetTargetUser.username}</strong> ({resetTargetUser.name}).
               </p>
 
               <fieldset className="staff-reset-options">
-                <legend className="form-label staff-reset-legend">New password</legend>
+                <legend className="form-label staff-reset-legend">{t('New password')}</legend>
                 <label className={`staff-reset-option ${resetMode === 'default' ? 'is-selected' : ''} ${!defaultPasswordConfigured ? 'is-disabled' : ''}`}>
                   <input
                     className="staff-reset-radio"
@@ -1127,8 +1129,8 @@ export default function StaffAccounts() {
                     disabled={!defaultPasswordConfigured}
                   />
                   <span className="staff-reset-option-copy">
-                    <strong>Clinic default password</strong>
-                    {!defaultPasswordConfigured && <small>Not configured</small>}
+                    <strong>{t('Clinic default password')}</strong>
+                    {!defaultPasswordConfigured && <small>{t('Not configured')}</small>}
                   </span>
                 </label>
                 <label className={`staff-reset-option ${resetMode === 'generate' ? 'is-selected' : ''}`}>
@@ -1140,8 +1142,8 @@ export default function StaffAccounts() {
                     onChange={() => setResetMode('generate')}
                   />
                   <span className="staff-reset-option-copy">
-                    <strong>Generate temporary password</strong>
-                    <small>Show it once after the reset.</small>
+                    <strong>{t('Generate temporary password')}</strong>
+                    <small>{t('Show it once after the reset.')}</small>
                   </span>
                 </label>
                 <label className={`staff-reset-option ${resetMode === 'manual' ? 'is-selected' : ''}`}>
@@ -1153,14 +1155,14 @@ export default function StaffAccounts() {
                     onChange={() => setResetMode('manual')}
                   />
                   <span className="staff-reset-option-copy">
-                    <strong>Set a password manually</strong>
-                    <small>Use a password that meets the clinic policy.</small>
+                    <strong>{t('Set a password manually')}</strong>
+                    <small>{t('Use a password that meets the clinic policy.')}</small>
                   </span>
                 </label>
               </fieldset>
               {resetMode === 'manual' && (
                 <div className="form-group mb-0">
-                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>New Password *</label>
+                  <label className="form-label" style={{ fontSize: '0.74rem', marginBottom: 2 }}>{t('New Password')} *</label>
                   <PasswordField
                     required
                     minLength={10}
@@ -1172,13 +1174,13 @@ export default function StaffAccounts() {
               )}
               {resetMode === 'default' && (
                 <p style={{ fontSize: '0.74rem', color: 'var(--clr-text-muted)', margin: 0 }}>
-                  The account is reset to the default password from Settings; the user must change it at first sign-in.
+                  {t('The account is reset to the default password from Settings; the user must change it at first sign-in.')}
                 </p>
               )}
               {generatedPassword && (
                 <div className="alert alert-success mt-3">
-                  Temporary password (shown once): <code>{generatedPassword}</code>
-                  <div>The user will be required to change this password at their next sign-in.</div>
+                  {t('Temporary password (shown once):')} <code>{generatedPassword}</code>
+                  <div>{t('The user will be required to change this password at their next sign-in.')}</div>
                 </div>
               )}
 
@@ -1190,17 +1192,17 @@ export default function StaffAccounts() {
                   disabled={resetting}
                   style={{ height: 30, fontSize: '0.78rem', padding: '0 0.75rem' }}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
                 <LoadingButton
                   type="submit"
                   className="btn btn-warning btn-sm"
                   disabled={resetting}
                   loading={resetting}
-                  loadingLabel="Resetting…"
+                  loadingLabel={t('Resetting…')}
                   style={{ height: 30, fontSize: '0.78rem', padding: '0 0.75rem', fontWeight: 600 }}
                 >
-                  {generatedPassword ? 'Done' : 'Reset Password'}
+                  {t(generatedPassword ? 'Done' : 'Reset Password')}
                 </LoadingButton>
               </div>
             </form>
@@ -1212,9 +1214,9 @@ export default function StaffAccounts() {
       {/* Delete Staff Account Confirmation Modal */}
       <ConfirmModal
         isOpen={Boolean(deleteTargetUser)}
-        title="Delete Staff Account"
-        message={`Are you sure you want to delete the staff account for "${deleteTargetUser?.name}" (${deleteTargetUser?.username})? This user will lose access immediately.`}
-        confirmText="Delete Account"
+        title={t('Delete Staff Account')}
+        message={`${t('Are you sure you want to delete the staff account for')} "${deleteTargetUser?.name}" (${deleteTargetUser?.username})? ${t('This user will lose access immediately.')}`}
+        confirmText={t('Delete Account')}
         variant="danger"
         icon="trash"
         isLoading={deletingStaff}

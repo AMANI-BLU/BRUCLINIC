@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useClinic } from '../context/ClinicContext';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import InfoBox from '../components/AdminLTE/InfoBox';
 import AddMedicineModal from '../components/AddMedicineModal';
 import AdjustMedicineStockModal from '../components/AdjustMedicineStockModal';
@@ -9,6 +10,7 @@ import ModalPortal from '../components/ModalPortal';
 import './Pharmacy.css';
 
 export default function Pharmacy() {
+  const { language, t } = useLanguage();
   const { medicines, updateMedicineStock } = useClinic();
   const { role } = useAuth();
   const canManageInventory = role === 'pharmacy';
@@ -87,9 +89,9 @@ export default function Pharmacy() {
   });
 
   const stockLevel = (m: typeof medicines[0]) => {
-    if (m.stock === 0) return { label: 'Out of Stock', cls: 'badge-red' };
-    if (m.stock <= m.minStock) return { label: 'Low Stock', cls: 'badge-amber' };
-    return { label: 'In Stock', cls: 'badge-green' };
+    if (m.stock === 0) return { label: t('Out of Stock'), cls: 'badge-red' };
+    if (m.stock <= m.minStock) return { label: t('Low Stock'), cls: 'badge-amber' };
+    return { label: t('In Stock'), cls: 'badge-green' };
   };
 
   const stockPercent = (m: typeof medicines[0]) =>
@@ -99,16 +101,16 @@ export default function Pharmacy() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Pharmacy &amp; Inventory</h1>
-          <p className="page-subtitle">{medicines.length} medicines in stock</p>
+          <h1 className="page-title">{t('Pharmacy & Inventory')}</h1>
+          <p className="page-subtitle">{medicines.length} {t('medicines in stock')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button className="btn btn-secondary" onClick={() => setShowExpiryReport(true)}>
-            <ClipboardList size={16} /> Best Before Report
+            <ClipboardList size={16} /> {t('Best Before Report')}
           </button>
           {canManageInventory && (
             <button className="btn btn-primary" onClick={() => setShowAddMedicine(true)}>
-              <Plus size={16} /> Add Medicine
+              <Plus size={16} /> {t('Add Medicine')}
             </button>
           )}
         </div>
@@ -120,37 +122,37 @@ export default function Pharmacy() {
           tone="danger"
           icon={<AlertTriangle size={22} />}
           value={lowCount}
-          label="Low Stock Items"
-          detail={`${outCount} out of stock`}
+          label={t('Low Stock Items')}
+          detail={`${outCount} ${t('out of stock')}`}
           onClick={() => setFilterMode('lowStock')}
-          footerText="Filter low stock"
+          footerText={t('Filter low stock')}
         />
         <InfoBox
           tone="warning"
           icon={<Clock size={22} />}
           value={expiringCount}
-          label="Expiring Soon (< 90d)"
-          detail={`${expiredCount} past best-before`}
+          label={t('Expiring Soon (< 90d)')}
+          detail={`${expiredCount} ${t('past best-before')}`}
           onClick={() => setFilterMode('expiringSoon')}
-          footerText="Filter expiring"
+          footerText={t('Filter expiring')}
         />
         <InfoBox
           tone="success"
           icon={<TrendingDown size={22} />}
           value={`${totalValue.toFixed(0)} ETB`}
-          label="Inventory Value"
-          detail="Active clinical valuation"
+          label={t('Inventory Value')}
+          detail={t('Active clinical valuation')}
           onClick={() => setFilterMode('all')}
-          footerText="All medicines"
+          footerText={t('All medicines')}
         />
         <InfoBox
           tone="info"
           icon={<Package size={22} />}
           value={medicines.length}
-          label="Total SKUs Tracked"
-          detail="Full catalog"
+          label={t('Total SKUs Tracked')}
+          detail={t('Full catalog')}
           onClick={() => setFilterMode('all')}
-          footerText="Reset filter"
+          footerText={t('Reset filter')}
         />
       </div>
 
@@ -158,7 +160,7 @@ export default function Pharmacy() {
       <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
         <div className="search-bar" style={{ minWidth: 260 }}>
           <Search size={16} className="icon" />
-          <input id="pharma-search" placeholder="Search medicines by name, category, supplier…" value={search} onChange={e => setSearch(e.target.value)} />
+          <input id="pharma-search" placeholder={t('Search medicines by name, category, supplier…')} value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         <div className="pill-tabs" style={{ fontSize: '0.78rem' }}>
           <button
@@ -166,28 +168,28 @@ export default function Pharmacy() {
             className={`pill-tab ${filterMode === 'all' ? 'active' : ''}`}
             onClick={() => setFilterMode('all')}
           >
-            All Items ({medicines.length})
+            {t('All Items')} ({medicines.length})
           </button>
           <button
             type="button"
             className={`pill-tab ${filterMode === 'lowStock' ? 'active' : ''}`}
             onClick={() => setFilterMode('lowStock')}
           >
-            Low Stock ({lowCount})
+            {t('Low Stock')} ({lowCount})
           </button>
           <button
             type="button"
             className={`pill-tab ${filterMode === 'expiringSoon' ? 'active' : ''}`}
             onClick={() => setFilterMode('expiringSoon')}
           >
-            Expiring Soon ({expiringCount})
+            {t('Expiring Soon')} ({expiringCount})
           </button>
           <button
             type="button"
             className={`pill-tab ${filterMode === 'expired' ? 'active' : ''}`}
             onClick={() => setFilterMode('expired')}
           >
-            Expired / Past BB ({expiredCount})
+            {t('Expired / Past BB')} ({expiredCount})
           </button>
         </div>
       </div>
@@ -197,15 +199,15 @@ export default function Pharmacy() {
         <table>
           <thead>
             <tr>
-              <th>Medicine</th>
-              <th>Category</th>
-              <th>Stock Level</th>
-              <th>Stock</th>
-              <th>Min. Required</th>
-              <th>Expiry</th>
-              <th>Supplier</th>
-              <th>Status</th>
-              {canManageInventory && <th>Adjust stock</th>}
+              <th>{t('Medicine')}</th>
+              <th>{t('Category')}</th>
+              <th>{t('Stock Level')}</th>
+              <th>{t('Stock')}</th>
+              <th>{t('Min. Required')}</th>
+              <th>{t('Expiry')}</th>
+              <th>{t('Supplier')}</th>
+              <th>{t('Status')}</th>
+              {canManageInventory && <th>{t('Adjust stock')}</th>}
             </tr>
           </thead>
           <tbody>
@@ -230,7 +232,7 @@ export default function Pharmacy() {
                       <div>
                         <div style={{ fontWeight: 600 }}>{m.name}</div>
                         <div style={{ fontSize: '0.72rem', color: 'var(--clr-text-muted)' }}>
-                          {m.unit}{m.addedBy ? ` · Added by ${m.addedBy}` : ''}
+                          {t(m.unit)}{m.addedBy ? ` · ${t('Added by')} ${m.addedBy}` : ''}
                         </div>
                       </div>
                     </div>
@@ -256,15 +258,15 @@ export default function Pharmacy() {
                     </div>
                     {isExpired(m.expiryDate) ? (
                       <span className="badge badge-red" style={{ fontSize: '0.66rem', marginTop: 2 }}>
-                        Expired (BB Passed)
+                        {t('Expired (BB Passed)')}
                       </span>
                     ) : isExpiringSoon(m.expiryDate) ? (
                       <span className="badge badge-amber" style={{ fontSize: '0.66rem', marginTop: 2 }}>
-                        BB: {getDaysUntilExpiry(m.expiryDate)}d left
+                        {t('BB')}: {getDaysUntilExpiry(m.expiryDate)} {t('days left')}
                       </span>
                     ) : (
                       <span style={{ fontSize: '0.7rem', color: 'var(--clr-text-muted)' }}>
-                        Valid
+                        {t('Valid')}
                       </span>
                     )}
                   </td>
@@ -273,7 +275,7 @@ export default function Pharmacy() {
                   {canManageInventory && (
                     <td>
                       <button type="button" className="btn btn-secondary btn-sm pharmacy-adjust-trigger" onClick={() => setAdjustTarget(m)}>
-                        <SlidersHorizontal size={14} /> Adjust stock
+                        <SlidersHorizontal size={14} /> {t('Adjust stock')}
                       </button>
                     </td>
                   )}
@@ -290,17 +292,17 @@ export default function Pharmacy() {
             <div className="modal pharmacy-report-modal" onClick={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="expiry-report-title">
               <div className="modal-header pharmacy-report-toolbar no-print">
                 <div>
-                  <h2 id="expiry-report-title" className="modal-title"><ClipboardList size={17} /> Best Before &amp; Expiry Report</h2>
-                  <p className="pharmacy-report-subtitle">Medicines that are expired or reach best-before within 90 days.</p>
+                  <h2 id="expiry-report-title" className="modal-title"><ClipboardList size={17} /> {t('Best Before & Expiry Report')}</h2>
+                  <p className="pharmacy-report-subtitle">{t('Medicines that are expired or reach best-before within 90 days.')}</p>
                 </div>
                 <div className="pharmacy-report-actions">
                   <button type="button" className="btn btn-secondary btn-sm" onClick={downloadExpiryReport}>
-                    <Download size={14} /> Download CSV
+                    <Download size={14} /> {t('Download CSV')}
                   </button>
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>
-                    <Printer size={14} /> Print / Save PDF
+                    <Printer size={14} /> {t('Print / Save PDF')}
                   </button>
-                  <button type="button" className="modal-close-btn" onClick={() => setShowExpiryReport(false)} aria-label="Close report">
+                  <button type="button" className="modal-close-btn" onClick={() => setShowExpiryReport(false)} aria-label={t('Close report')}>
                     <X size={17} />
                   </button>
                 </div>
@@ -310,25 +312,25 @@ export default function Pharmacy() {
                 <header className="pharmacy-report-sheet-head">
                   <div>
                     <h1>Borana University Clinic</h1>
-                    <p>Pharmacy Best Before &amp; Expiry Report</p>
+                    <p>{t('Pharmacy Best Before & Expiry Report')}</p>
                   </div>
                   <div className="pharmacy-report-sheet-meta">
-                    <span>Generated</span>
-                    <strong>{new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+                    <span>{t('Generated')}</span>
+                    <strong>{new Date().toLocaleDateString(language === 'om' ? 'om-ET' : language === 'am' ? 'am-ET' : 'en', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
                   </div>
                 </header>
 
                 <div className="pharmacy-report-summary">
-                  <div><span>Expired / Past BB</span><strong>{expiredCount}</strong></div>
-                  <div><span>Expiring within 90 days</span><strong>{expiringCount}</strong></div>
-                  <div><span>Units at risk</span><strong>{expiryRows.reduce((sum, m) => sum + m.stock, 0)}</strong></div>
-                  <div><span>Estimated value at risk</span><strong>{expiryValueAtRisk.toFixed(2)} ETB</strong></div>
+                  <div><span>{t('Expired / Past BB')}</span><strong>{expiredCount}</strong></div>
+                  <div><span>{t('Expiring within 90 days')}</span><strong>{expiringCount}</strong></div>
+                  <div><span>{t('Units at risk')}</span><strong>{expiryRows.reduce((sum, m) => sum + m.stock, 0)}</strong></div>
+                  <div><span>{t('Estimated value at risk')}</span><strong>{expiryValueAtRisk.toFixed(2)} ETB</strong></div>
                 </div>
 
                 {expiryRows.length === 0 ? (
                   <div className="pharmacy-report-empty">
                     <CheckCircle2 size={22} />
-                    <div><strong>No expired or expiring medicines</strong><span>All tracked medicines are outside the 90-day best-before window.</span></div>
+                    <div><strong>{t('No expired or expiring medicines')}</strong><span>{t('All tracked medicines are outside the 90-day best-before window.')}</span></div>
                   </div>
                 ) : (
                   <div className="table-wrapper">
@@ -336,14 +338,14 @@ export default function Pharmacy() {
                       <thead>
                         <tr>
                           <th>#</th>
-                          <th>Medicine</th>
-                          <th>Category</th>
-                          <th>Supplier</th>
-                          <th>Stock</th>
-                          <th>Best Before</th>
-                          <th>Days Left</th>
-                          <th>Status</th>
-                          <th>Value (ETB)</th>
+                          <th>{t('Medicine')}</th>
+                          <th>{t('Category')}</th>
+                          <th>{t('Supplier')}</th>
+                          <th>{t('Stock')}</th>
+                          <th>{t('Best Before')}</th>
+                          <th>{t('Days Left')}</th>
+                          <th>{t('Status')}</th>
+                          <th>{t('Value (ETB)')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -355,10 +357,10 @@ export default function Pharmacy() {
                             <td>{m.supplier}</td>
                             <td><strong>{m.stock}</strong> {m.unit}</td>
                             <td>{m.expiryDate}</td>
-                            <td>{m.daysLeft < 0 ? `${Math.abs(m.daysLeft)} days overdue` : `${m.daysLeft} days`}</td>
+                            <td>{m.daysLeft < 0 ? `${Math.abs(m.daysLeft)} ${t('days overdue')}` : `${m.daysLeft} ${t('days')}`}</td>
                             <td>
                               <span className={`badge ${m.expired ? 'badge-red' : 'badge-amber'}`}>
-                                {m.expired ? 'Expired / Past BB' : 'Expiring Soon'}
+                                {m.expired ? t('Expired / Past BB') : t('Expiring Soon')}
                               </span>
                             </td>
                             <td>{(m.stock * m.costPerUnit).toFixed(2)}</td>
@@ -370,8 +372,8 @@ export default function Pharmacy() {
                 )}
 
                 <footer className="pharmacy-report-sheet-footer">
-                  <span>Prepared by the Clinic Pharmacy · Borana University Health Services</span>
-                  <span className="pharmacy-report-sign-line">Pharmacist signature / stamp</span>
+                  <span>{t('Prepared by the Clinic Pharmacy · Borana University Health Services')}</span>
+                  <span className="pharmacy-report-sign-line">{t('Pharmacist signature / stamp')}</span>
                 </footer>
               </div>
             </div>

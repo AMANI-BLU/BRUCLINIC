@@ -17,6 +17,7 @@ import {
   Server, FileText, ShieldOff, Ban, X, Plus,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useMaintenance } from '../context/MaintenanceContext';
 import { apiGet, apiPatch, apiPost, apiDelete } from '../api/client';
 import ModalPortal from '../components/ModalPortal';
@@ -68,6 +69,7 @@ function StatCard({ icon: Icon, label, value, sub, color, loading }: {
   icon: typeof ShieldCheck; label: string; value: number | string; sub?: string;
   color: string; loading?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="sc-stat-card">
       <div className="sc-stat-icon" style={{ background: color + '20', color }}>
@@ -75,20 +77,21 @@ function StatCard({ icon: Icon, label, value, sub, color, loading }: {
       </div>
       <div className="sc-stat-body">
         <div className="sc-stat-value">{loading ? '—' : value}</div>
-        <div className="sc-stat-label">{label}</div>
-        {sub && <div className="sc-stat-sub">{sub}</div>}
+        <div className="sc-stat-label">{t(label)}</div>
+        {sub && <div className="sc-stat-sub">{t(sub)}</div>}
       </div>
     </div>
   );
 }
 
 function SeverityBadge({ severity }: { severity: string }) {
+  const { t } = useLanguage();
   const map: Record<string, string> = {
     info: 'sc-badge-info',
     warning: 'sc-badge-warning',
     critical: 'sc-badge-critical',
   };
-  return <span className={`sc-badge ${map[severity] || 'sc-badge-info'}`}>{severity}</span>;
+  return <span className={`sc-badge ${map[severity] || 'sc-badge-info'}`}>{t(severity)}</span>;
 }
 
 const ROLE_BADGE_STYLE: Record<string, { bg: string; color: string }> = {
@@ -102,6 +105,7 @@ const ROLE_BADGE_STYLE: Record<string, { bg: string; color: string }> = {
 };
 
 function ActorBadge({ role }: { role?: string | null }) {
+  const { t } = useLanguage();
   if (!role) return null;
   const style = ROLE_BADGE_STYLE[role.toLowerCase()] || { bg: '#6c757d20', color: '#6c757d' };
   return (
@@ -119,27 +123,29 @@ function ActorBadge({ role }: { role?: string | null }) {
         letterSpacing: '0.02em',
       }}
     >
-      {role}
+      {t(role)}
     </span>
   );
 }
 
 function ActionBadge({ action }: { action: string }) {
+  const { t } = useLanguage();
   return (
     <span className="sc-action-badge" style={{ color: AUDIT_ACTION_COLORS[action] || 'inherit' }}>
-      {action}
+      {t(action)}
     </span>
   );
 }
 
 function Pagination({ page, onChange }: { page: PageState; onChange: (offset: number) => void }) {
+  const { t } = useLanguage();
   const totalPages = Math.ceil(page.total / page.limit);
   const currentPage = Math.floor(page.offset / page.limit) + 1;
   if (totalPages <= 1) return null;
   return (
     <div className="sc-pagination">
       <span className="sc-pagination-info">
-        Showing {page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} of {page.total}
+        {t('Showing')} {page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} {t('of')} {page.total}
       </span>
       <div className="sc-pagination-controls">
         <button className="sc-btn-icon" onClick={() => onChange(page.offset - page.limit)} disabled={page.offset === 0}>
@@ -157,6 +163,7 @@ function Pagination({ page, onChange }: { page: PageState; onChange: (offset: nu
 // ── Main Component ────────────────────────────────────────────────
 
 export default function SecurityCenter() {
+  const { t } = useLanguage();
   const { token } = useAuth();
   const { refresh: refreshMaintenance } = useMaintenance();
   const [activeTab, setActiveTab] = useState<TabId>('overview');
@@ -407,8 +414,8 @@ export default function SecurityCenter() {
       {/* Page Header */}
       <div className="page-header sc-page-header">
         <div>
-          <h1 className="page-title">Security Center</h1>
-          <p className="page-subtitle">Audit logs, security events, and system health.</p>
+          <h1 className="page-title">{t('Security Center')}</h1>
+          <p className="page-subtitle">{t('Audit logs, security events, and system health.')}</p>
         </div>
         <button className="sc-refresh-btn" onClick={() => {
           if (activeTab === 'overview') fetchOverview();
@@ -417,7 +424,7 @@ export default function SecurityCenter() {
           else if (activeTab === 'bans') fetchBannedIps();
           else fetchConfig();
         }}>
-          <RefreshCw size={15} /> Refresh
+          <RefreshCw size={15} /> {t('Refresh')}
         </button>
       </div>
 
@@ -435,7 +442,7 @@ export default function SecurityCenter() {
             className={`sc-tab ${activeTab === id ? 'active' : ''}`}
             onClick={() => setActiveTab(id)}
           >
-            <Icon size={15} />{label}
+            <Icon size={15} />{t(label)}
           </button>
         ))}
       </div>
@@ -446,36 +453,36 @@ export default function SecurityCenter() {
           {/* System Health */}
           <section className="card sc-section">
             <div className="sc-section-header">
-              <h2><Server size={16} /> System Health</h2>
+              <h2><Server size={16} /> {t('System Health')}</h2>
               <div className="sc-health-pill" style={{ background: healthColor + '20', color: healthColor }}>
-                ● {health?.status || 'Checking...'}
+                ● {t(health?.status || 'Checking...')}
               </div>
             </div>
             <div className="sc-health-grid">
               <div className="sc-health-item">
-                <span className="sc-health-label"><Database size={14} /> Database</span>
+                <span className="sc-health-label"><Database size={14} /> {t('Database')}</span>
                 <span className={`sc-health-value ${health?.database?.connected ? 'ok' : 'err'}`}>
-                  {health ? (health.database?.connected ? 'Connected' : `Disconnected — ${health.database?.reason || ''}`) : '…'}
+                  {health ? (health.database?.connected ? t('Connected') : `${t('Disconnected')} — ${health.database?.reason || ''}`) : '…'}
                 </span>
               </div>
               <div className="sc-health-item">
-                <span className="sc-health-label"><FileText size={14} /> Schema version</span>
+                <span className="sc-health-label"><FileText size={14} /> {t('Schema version')}</span>
                 <span className="sc-health-value">{health?.database?.schemaVersion || '—'}</span>
               </div>
               <div className="sc-health-item">
-                <span className="sc-health-label"><Clock size={14} /> Uptime</span>
+                <span className="sc-health-label"><Clock size={14} /> {t('Uptime')}</span>
                 <span className="sc-health-value">{health?.uptime?.human || '—'}</span>
               </div>
               <div className="sc-health-item">
-                <span className="sc-health-label"><Cpu size={14} /> Memory (heap)</span>
+                <span className="sc-health-label"><Cpu size={14} /> {t('Memory (heap)')}</span>
                 <span className="sc-health-value">{health ? `${health.memory.heapUsedMb} MB` : '—'}</span>
               </div>
               <div className="sc-health-item">
-                <span className="sc-health-label"><Globe size={14} /> Environment</span>
+                <span className="sc-health-label"><Globe size={14} /> {t('Environment')}</span>
                 <span className="sc-health-value">{health?.environment || '—'}</span>
               </div>
               <div className="sc-health-item">
-                <span className="sc-health-label"><Info size={14} /> API version</span>
+                <span className="sc-health-label"><Info size={14} /> {t('API version')}</span>
                 <span className="sc-health-value">{health?.version || '—'}</span>
               </div>
             </div>
@@ -500,20 +507,20 @@ export default function SecurityCenter() {
           {/* Top failed IPs + Recent lockouts */}
           <div className="sc-overview-bottom">
             <section className="card sc-section sc-table-section">
-              <div className="sc-section-header"><h2><AlertTriangle size={16} /> Top Failed Login IPs (24h)</h2></div>
-              {statsLoading ? <div className="sc-loading">Loading…</div> : (
+              <div className="sc-section-header"><h2><AlertTriangle size={16} /> {t('Top Failed Login IPs (24h)')}</h2></div>
+              {statsLoading ? <div className="sc-loading">{t('Loading…')}</div> : (
                 <div className="sc-table-scroll">
                   <table className="sc-table">
                     <thead>
                       <tr>
-                        <th>IP Address</th>
-                        <th>Failed Attempts</th>
-                        <th style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>Action</th>
+                        <th>{t('IP Address')}</th>
+                        <th>{t('Failed Attempts')}</th>
+                        <th style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{t('Action')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {(stats?.topFailedLoginIps || []).length === 0
-                        ? <tr><td colSpan={3} className="sc-empty">No failed logins in the last 24 hours</td></tr>
+                        ? <tr><td colSpan={3} className="sc-empty">{t('No failed logins in the last 24 hours')}</td></tr>
                         : stats!.topFailedLoginIps.map(ip => {
                           const isLoop = ip.ip_address === '127.0.0.1' || ip.ip_address === '::1' || ip.ip_address === 'localhost';
                           return (
@@ -522,17 +529,17 @@ export default function SecurityCenter() {
                               <td><span className="sc-count">{ip.count}</span></td>
                               <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                                 {isLoop ? (
-                                  <span className="sc-tag-pill muted">Loopback</span>
+                                  <span className="sc-tag-pill muted">{t('Loopback')}</span>
                                 ) : ip.is_banned ? (
                                   <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.4rem' }}>
-                                    <span className="sc-tag-pill danger">Banned</span>
+                                    <span className="sc-tag-pill danger">{t('Banned')}</span>
                                     <button
                                       type="button"
                                       className="sc-btn-xs danger-outline"
                                       onClick={() => handleUnban(ip.ip_address)}
                                       disabled={unbanningIp === ip.ip_address}
                                     >
-                                      Unban
+                                      {t('Unban')}
                                     </button>
                                   </div>
                                 ) : (
@@ -541,7 +548,7 @@ export default function SecurityCenter() {
                                     className="sc-btn-xs danger"
                                     onClick={() => openBanModal(ip.ip_address)}
                                   >
-                                    <Ban size={12} /> Ban IP
+                                    <Ban size={12} /> {t('Ban IP')}
                                   </button>
                                 )}
                               </td>
@@ -555,21 +562,21 @@ export default function SecurityCenter() {
             </section>
 
             <section className="card sc-section sc-table-section">
-              <div className="sc-section-header"><h2><Lock size={16} /> Recent Lockouts</h2></div>
-              {statsLoading ? <div className="sc-loading">Loading…</div> : (
+              <div className="sc-section-header"><h2><Lock size={16} /> {t('Recent Lockouts')}</h2></div>
+              {statsLoading ? <div className="sc-loading">{t('Loading…')}</div> : (
                 <div className="sc-table-scroll">
                   <table className="sc-table">
                     <thead>
                       <tr>
-                        <th>Username</th>
-                        <th>IP</th>
-                        <th>Time</th>
-                        <th style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>Action</th>
+                        <th>{t('Username')}</th>
+                        <th>{t('IP')}</th>
+                        <th>{t('Time')}</th>
+                        <th style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{t('Action')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {(stats?.recentLockouts || []).length === 0
-                        ? <tr><td colSpan={4} className="sc-empty">No recent lockouts</td></tr>
+                        ? <tr><td colSpan={4} className="sc-empty">{t('No recent lockouts')}</td></tr>
                         : stats!.recentLockouts.map(ev => {
                           const evIp = ev.ip_address;
                           const isLoop = !evIp || evIp === '127.0.0.1' || evIp === '::1' || evIp === 'localhost';
@@ -586,14 +593,14 @@ export default function SecurityCenter() {
                               <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                                 {isLoop ? null : ev.is_banned ? (
                                   <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.4rem' }}>
-                                    <span className="sc-tag-pill danger">Banned</span>
+                                    <span className="sc-tag-pill danger">{t('Banned')}</span>
                                     <button
                                       type="button"
                                       className="sc-btn-xs danger-outline"
                                       onClick={() => handleUnban(evIp!)}
                                       disabled={unbanningIp === evIp}
                                     >
-                                      Unban
+                                      {t('Unban')}
                                     </button>
                                   </div>
                                 ) : (
@@ -602,7 +609,7 @@ export default function SecurityCenter() {
                                     className="sc-btn-xs danger"
                                     onClick={() => openBanModal(evIp!)}
                                   >
-                                    <Ban size={12} /> Ban IP
+                                    <Ban size={12} /> {t('Ban IP')}
                                   </button>
                                 )}
                               </td>
@@ -623,15 +630,15 @@ export default function SecurityCenter() {
         <div className="sc-tab-content">
           <section className="card sc-section sc-full-section">
             <div className="sc-section-header">
-              <h2><FileText size={16} /> Audit Trail</h2>
+              <h2><FileText size={16} /> {t('Audit Trail')}</h2>
               <div className="sc-filters">
                 <div className="sc-search">
                   <Search size={14} />
-                  <input placeholder="Search user, resource, summary…"
+                  <input placeholder={t('Search user, resource, summary…')}
                     value={auditSearch} onChange={e => setAuditSearch(e.target.value)} />
                 </div>
                 <select value={auditActionFilter} onChange={e => setAuditActionFilter(e.target.value)}>
-                  <option value="">All actions</option>
+                  <option value="">{t('All actions')}</option>
                   {['CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'LOGOUT', 'WORKFLOW', 'CONFIG'].map(a =>
                     <option key={a} value={a}>{a}</option>
                   )}
@@ -639,23 +646,23 @@ export default function SecurityCenter() {
               </div>
             </div>
 
-            {auditLoading ? <div className="sc-loading">Loading audit logs…</div> : (
+            {auditLoading ? <div className="sc-loading">{t('Loading audit logs…')}</div> : (
               <>
                 <div className="sc-table-scroll">
                   <table className="sc-table sc-audit-table">
                     <thead>
                       <tr>
-                        <th>Time</th>
-                        <th>User</th>
-                        <th>Action</th>
-                        <th>Resource</th>
-                        <th>Summary</th>
-                        <th>IP</th>
+                        <th>{t('Time')}</th>
+                        <th>{t('User')}</th>
+                        <th>{t('Action')}</th>
+                        <th>{t('Resource')}</th>
+                        <th>{t('Summary')}</th>
+                        <th>{t('IP')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {auditLogs.length === 0
-                        ? <tr><td colSpan={6} className="sc-empty">No audit log entries found</td></tr>
+                        ? <tr><td colSpan={6} className="sc-empty">{t('No audit log entries found')}</td></tr>
                         : auditLogs.map(log => (
                           <tr key={log.id}>
                             <td className="sc-time">{formatTime(log.created_at)}</td>
@@ -694,40 +701,40 @@ export default function SecurityCenter() {
         <div className="sc-tab-content">
           <section className="card sc-section sc-full-section">
             <div className="sc-section-header">
-              <h2><ShieldCheck size={16} /> Security Events</h2>
+              <h2><ShieldCheck size={16} /> {t('Security Events')}</h2>
               <div className="sc-filters">
                 <div className="sc-search">
                   <Search size={14} />
-                  <input placeholder="Search username, IP, event type…"
+                  <input placeholder={t('Search username, IP, event type…')}
                     value={secSearch} onChange={e => setSecSearch(e.target.value)} />
                 </div>
                 <select value={secSeverityFilter} onChange={e => setSecSeverityFilter(e.target.value)}>
-                  <option value="">All severities</option>
-                  <option value="critical">Critical</option>
-                  <option value="warning">Warning</option>
-                  <option value="info">Info</option>
+                  <option value="">{t('All severities')}</option>
+                  <option value="critical">{t('Critical')}</option>
+                  <option value="warning">{t('Warning')}</option>
+                  <option value="info">{t('Info')}</option>
                 </select>
               </div>
             </div>
 
-            {secLoading ? <div className="sc-loading">Loading security events…</div> : (
+            {secLoading ? <div className="sc-loading">{t('Loading security events…')}</div> : (
               <>
                 <div className="sc-table-scroll">
                   <table className="sc-table sc-events-table">
                     <thead>
                       <tr>
-                        <th>Time</th>
-                        <th>Severity</th>
-                        <th>Event</th>
-                        <th>User</th>
-                        <th>IP</th>
-                        <th>Description</th>
-                        <th style={{ textAlign: 'right' }}>Action</th>
+                        <th>{t('Time')}</th>
+                        <th>{t('Severity')}</th>
+                        <th>{t('Event')}</th>
+                        <th>{t('User')}</th>
+                        <th>{t('IP')}</th>
+                        <th>{t('Description')}</th>
+                        <th style={{ textAlign: 'right' }}>{t('Action')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {secEvents.length === 0
-                        ? <tr><td colSpan={7} className="sc-empty">No security events found</td></tr>
+                        ? <tr><td colSpan={7} className="sc-empty">{t('No security events found')}</td></tr>
                         : secEvents.map(ev => {
                           const evIp = ev.ip_address;
                           const canBan = evIp && evIp !== '127.0.0.1' && evIp !== '::1' && evIp !== 'localhost' && evIp !== 'unknown';
@@ -738,7 +745,7 @@ export default function SecurityCenter() {
                               <td>
                                 <div className="sc-event-type">
                                   {EventIcon(ev.event_type)}
-                                  <span>{eventTypeLabel(ev.event_type)}</span>
+                                  <span>{t(eventTypeLabel(ev.event_type))}</span>
                                 </div>
                               </td>
                               <td>
@@ -756,10 +763,10 @@ export default function SecurityCenter() {
                                   <button
                                     type="button"
                                     className="sc-btn-xs danger"
-                                    title={`Ban IP ${evIp}`}
+                                    title={`${t('Ban IP')} ${evIp}`}
                                     onClick={() => openBanModal(evIp)}
                                   >
-                                    <Ban size={12} /> Ban IP
+                                    <Ban size={12} /> {t('Ban IP')}
                                   </button>
                                 )}
                               </td>
@@ -782,16 +789,16 @@ export default function SecurityCenter() {
           <section className="card sc-section sc-full-section">
             <div className="sc-section-header">
               <div>
-                <h2><ShieldOff size={16} /> Banned IP Addresses</h2>
+                <h2><ShieldOff size={16} /> {t('Banned IP Addresses')}</h2>
                 <p className="sc-section-sub">
-                  Blocked IP addresses cannot access login pages or API endpoints.
+                  {t('Blocked IP addresses cannot access login pages or API endpoints.')}
                 </p>
               </div>
               <div className="sc-filters">
                 <div className="sc-search">
                   <Search size={14} />
                   <input
-                    placeholder="Search IP, reason, banned by…"
+                    placeholder={t('Search IP, reason, banned by…')}
                     value={bannedSearch}
                     onChange={e => setBannedSearch(e.target.value)}
                   />
@@ -802,31 +809,31 @@ export default function SecurityCenter() {
                   onClick={() => openBanModal()}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', whiteSpace: 'nowrap' }}
                 >
-                  <Plus size={14} /> Ban IP Address
+                  <Plus size={14} /> {t('Ban IP Address')}
                 </button>
               </div>
             </div>
 
             {bannedLoading ? (
-              <div className="sc-loading">Loading banned IP list…</div>
+              <div className="sc-loading">{t('Loading banned IP list…')}</div>
             ) : (
               <div className="sc-table-scroll">
                 <table className="sc-table sc-bans-table">
                   <thead>
                     <tr>
-                      <th>IP Address</th>
-                      <th>Reason</th>
-                      <th>Banned By</th>
-                      <th>Date Banned</th>
-                      <th>Expires</th>
-                      <th style={{ textAlign: 'right' }}>Action</th>
+                      <th>{t('IP Address')}</th>
+                      <th>{t('Reason')}</th>
+                      <th>{t('Banned By')}</th>
+                      <th>{t('Date Banned')}</th>
+                      <th>{t('Expires')}</th>
+                      <th style={{ textAlign: 'right' }}>{t('Action')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredBans.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="sc-empty">
-                          {bannedSearch ? 'No banned IPs match the search criteria' : 'No IP addresses are currently banned'}
+                          {t(bannedSearch ? 'No banned IPs match the search criteria' : 'No IP addresses are currently banned')}
                         </td>
                       </tr>
                     ) : (
@@ -835,7 +842,7 @@ export default function SecurityCenter() {
                           <td>
                             <code className="sc-ip danger-code">{ban.ip_address}</code>
                           </td>
-                          <td className="sc-summary">{ban.reason || 'Banned by administrator'}</td>
+                          <td className="sc-summary">{ban.reason || t('Banned by administrator')}</td>
                           <td>
                             <span className="sc-user-pill">
                               <strong>{ban.banned_by || 'admin'}</strong>
@@ -846,7 +853,7 @@ export default function SecurityCenter() {
                             {ban.expires_at ? (
                               <span className="sc-tag-pill warning">{formatTime(ban.expires_at)}</span>
                             ) : (
-                              <span className="sc-tag-pill muted">Permanent</span>
+                              <span className="sc-tag-pill muted">{t('Permanent')}</span>
                             )}
                           </td>
                           <td style={{ textAlign: 'right' }}>
@@ -856,7 +863,7 @@ export default function SecurityCenter() {
                               onClick={() => handleUnban(ban.ip_address)}
                               disabled={unbanningIp === ban.ip_address}
                             >
-                              {unbanningIp === ban.ip_address ? 'Unbanning…' : 'Unban'}
+                              {t(unbanningIp === ban.ip_address ? 'Unbanning…' : 'Unban')}
                             </button>
                           </td>
                         </tr>
@@ -875,27 +882,27 @@ export default function SecurityCenter() {
         <div className="sc-tab-content">
           <section className="card sc-section sc-config-section">
             <div className="sc-section-header">
-              <h2><Settings2 size={16} /> System Configuration</h2>
-              <p className="sc-section-sub">Changes take effect immediately without a server restart.</p>
+              <h2><Settings2 size={16} /> {t('System Configuration')}</h2>
+              <p className="sc-section-sub">{t('Changes take effect immediately without a server restart.')}</p>
             </div>
 
-            {configLoading ? <div className="sc-loading">Loading configuration…</div> : (
+            {configLoading ? <div className="sc-loading">{t('Loading configuration…')}</div> : (
               <form onSubmit={saveConfig} noValidate>
                 {configMsg && (
                   <div className={`sc-config-msg ${configMsg.type}`}>
                     {configMsg.type === 'success' ? <CheckCircle size={15} /> : <AlertCircle size={15} />}
-                    {configMsg.text}
+                    {t(configMsg.text)}
                   </div>
                 )}
                 <div className="sc-config-grid">
                   {config.map(item => (
                     <div className="sc-config-row" key={item.key}>
                       <div className="sc-config-meta">
-                        <label htmlFor={`cfg-${item.key}`} className="sc-config-key">{item.key}</label>
-                        {item.description && <span className="sc-config-desc">{item.description}</span>}
+                        <label htmlFor={`cfg-${item.key}`} className="sc-config-key">{t(item.key)}</label>
+                        {item.description && <span className="sc-config-desc">{t(item.description)}</span>}
                         {item.updated_by && (
                           <span className="sc-config-updated">
-                            Last changed by {item.updated_by} · {item.updated_at ? formatTime(item.updated_at) : ''}
+                            {t('Last changed by')} {item.updated_by} · {item.updated_at ? formatTime(item.updated_at) : ''}
                           </span>
                         )}
                       </div>
@@ -906,8 +913,8 @@ export default function SecurityCenter() {
                             value={configEdits[item.key] ?? item.value}
                             onChange={e => setConfigEdits(p => ({ ...p, [item.key]: e.target.value }))}
                           >
-                            <option value="false">Off (normal operation)</option>
-                            <option value="true">On (maintenance mode)</option>
+                            <option value="false">{t('Off (normal operation)')}</option>
+                            <option value="true">{t('On (maintenance mode)')}</option>
                           </select>
                         ) : (
                           <input
@@ -926,17 +933,17 @@ export default function SecurityCenter() {
                   {Object.keys(configEdits).length > 0 && (
                     <button type="button" className="btn btn-outline-secondary btn-sm"
                       onClick={() => { setConfigEdits({}); setConfigMsg(null); }}>
-                      Discard changes
+                      {t('Discard changes')}
                     </button>
                   )}
                   <button type="submit" className="btn btn-primary sc-save-btn" disabled={configSaving || Object.keys(configEdits).length === 0}>
-                    {configSaving ? (<><RefreshCw size={14} className="sc-spin" /> Saving…</>) : (<><Save size={14} /> Save configuration</>)}
+                    {configSaving ? (<><RefreshCw size={14} className="sc-spin" /> {t('Saving…')}</>) : (<><Save size={14} /> {t('Save configuration')}</>)}
                   </button>
                 </div>
 
                 <div className="sc-config-warning">
                   <AlertTriangle size={14} />
-                  Configuration changes are logged to the audit trail and security event log.
+                  {t('Configuration changes are logged to the audit trail and security event log.')}
                 </div>
               </form>
             )}
@@ -954,7 +961,7 @@ export default function SecurityCenter() {
                   <div className="sc-modal-icon danger">
                     <ShieldOff size={18} />
                   </div>
-                  <h3 className="sc-modal-title">Ban IP Address</h3>
+                  <h3 className="sc-modal-title">{t('Ban IP Address')}</h3>
                 </div>
                 <button
                   type="button"
@@ -965,53 +972,53 @@ export default function SecurityCenter() {
                 </button>
               </div>
 
-              <form onSubmit={handleBanSubmit}>
+              <form onSubmit={handleBanSubmit} noValidate>
                 <div className="sc-modal-body">
                   {banModalError && (
                     <div className="sc-modal-alert danger">
                       <AlertCircle size={15} />
-                      <span>{banModalError}</span>
+                      <span>{t(banModalError)}</span>
                     </div>
                   )}
 
                   <div className="sc-form-group">
-                    <label htmlFor="ban-ip">IP Address <span className="req">*</span></label>
+                    <label htmlFor="ban-ip">{t('IP Address')} <span className="req">*</span></label>
                     <input
                       id="ban-ip"
                       type="text"
                       className="sc-input"
-                      placeholder="e.g. 192.168.1.100 or 197.156.x.x"
+                      placeholder={t('e.g. 192.168.1.100 or 197.156.x.x')}
                       value={banIpInput}
                       onChange={e => setBanIpInput(e.target.value)}
                       required
                       autoFocus
                     />
-                    <span className="sc-field-help">IPv4 or IPv6 address. Loopback addresses (127.0.0.1, ::1) cannot be banned.</span>
+                    <span className="sc-field-help">{t('IPv4 or IPv6 address. Loopback addresses (127.0.0.1, ::1) cannot be banned.')}</span>
                   </div>
 
                   <div className="sc-form-group">
-                    <label htmlFor="ban-duration">Ban Duration</label>
+                    <label htmlFor="ban-duration">{t('Ban Duration')}</label>
                     <select
                       id="ban-duration"
                       className="sc-select"
                       value={banDuration}
                       onChange={e => setBanDuration(e.target.value)}
                     >
-                      <option value="1h">1 Hour (Temporary Lockout)</option>
-                      <option value="24h">24 Hours (Standard Quarantine)</option>
-                      <option value="7d">7 Days (Extended Watch)</option>
-                      <option value="30d">30 Days (High Risk)</option>
-                      <option value="permanent">Permanent (Until Manually Lifted)</option>
+                      <option value="1h">{t('1 Hour (Temporary Lockout)')}</option>
+                      <option value="24h">{t('24 Hours (Standard Quarantine)')}</option>
+                      <option value="7d">{t('7 Days (Extended Watch)')}</option>
+                      <option value="30d">{t('30 Days (High Risk)')}</option>
+                      <option value="permanent">{t('Permanent (Until Manually Lifted)')}</option>
                     </select>
                   </div>
 
                   <div className="sc-form-group">
-                    <label htmlFor="ban-reason">Reason</label>
+                    <label htmlFor="ban-reason">{t('Reason')}</label>
                     <textarea
                       id="ban-reason"
                       className="sc-textarea"
                       rows={3}
-                      placeholder="Specify the reason for banning this IP (e.g. repeated brute-force login attempts)..."
+                      placeholder={t('Specify the reason for banning this IP (e.g. repeated brute-force login attempts)...')}
                       value={banReasonInput}
                       onChange={e => setBanReasonInput(e.target.value)}
                     />
@@ -1025,7 +1032,7 @@ export default function SecurityCenter() {
                     onClick={() => setBanModalOpen(false)}
                     disabled={banSubmitting}
                   >
-                    Cancel
+                    {t('Cancel')}
                   </button>
                   <button
                     type="submit"
@@ -1033,9 +1040,9 @@ export default function SecurityCenter() {
                     disabled={banSubmitting || !banIpInput.trim()}
                   >
                     {banSubmitting ? (
-                      <><RefreshCw size={14} className="sc-spin" /> Banning IP…</>
+                      <><RefreshCw size={14} className="sc-spin" /> {t('Banning IP…')}</>
                     ) : (
-                      <><Ban size={14} /> Confirm Ban</>
+                      <><Ban size={14} /> {t('Confirm Ban')}</>
                     )}
                   </button>
                 </div>

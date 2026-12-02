@@ -194,7 +194,7 @@ export default function OpdClinicDocumentModal({
             <button type="button" className="modal-close-btn" onClick={onClose} disabled={saving} aria-label="Close"><X size={18} /></button>
           </header>
           <div className="opd-doc-content">
-            <form className="opd-doc-fields" onSubmit={handleIssueAndPrint}>
+            <form className="opd-doc-fields" onSubmit={handleIssueAndPrint} noValidate>
               <div className="opd-doc-patient"><b>{patientName}</b><span>{[patientAge !== undefined ? `${patientAge} ${t('years')}` : '', patientGender ? t(patientGender) : '', patientCode ? `MRN ${patientCode}` : ''].filter(Boolean).join(' · ')}</span></div>
               {actionError && <div className="alert alert-danger py-2 px-3" role="alert">{actionError}</div>}
               {popupBlocked && <div className="alert alert-info py-2 px-3" role="status">{t('The form was saved. Allow pop-ups and choose Reprint to print it.')}</div>}
