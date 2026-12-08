@@ -189,27 +189,25 @@ export default function Patients() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving) return;
-    // Mark all relevant fields touched on submit
+    setFormError(null);
+    // Validate all fields on submit and display errors directly below each field
     const fields = ['firstName', 'lastName', 'age', 'phone', 'email', 'emergencyContactPhone'];
     setTouched(Object.fromEntries(fields.map(f => [f, true])));
-    const requiredErrors = validateRequired(form as unknown as Record<string, unknown>, {
-      firstName: 'First name',
-      lastName: 'Last name',
-      age: 'Age',
-      phone: 'Phone',
-    });
-    const error = firstError(
-      ...Object.values(requiredErrors),
-      validateTextLength(form.firstName, 'First name', { min: 2, max: 100, required: true }),
-      validateTextLength(form.lastName, 'Last name', { min: 2, max: 100, required: true }),
-      validateNumber(form.age, 'Age', { min: 0, max: 130, integer: true, required: true }),
-      validatePhone(form.phone),
-      form.email ? validateEmail(form.email) : undefined,
-      form.emergencyContactPhone ? validatePhone(form.emergencyContactPhone, 'Emergency contact phone') : undefined,
-      requestDetails.reason ? validateTextLength(requestDetails.reason, 'Reason', { max: 500 }) : undefined,
-    );
-    if (error) {
-      setFormError(t(error));
+    const nextFieldErrors: Record<string, string> = {
+      firstName: validateName(form.firstName, t('First name')) ?? '',
+      lastName: validateName(form.lastName, t('Last name')) ?? '',
+      age: form.age === '' ? t('Age is required.') : (validateNumber(form.age, t('Age'), { min: 0, max: 130, integer: true, required: true }) ?? ''),
+      phone: !form.phone.trim() ? t('Phone is required.') : (validatePhone(form.phone, t('Phone')) ?? ''),
+      email: form.email ? (validateEmail(form.email, t('Email')) ?? '') : '',
+      emergencyContactPhone: form.emergencyContactPhone ? (validatePhone(form.emergencyContactPhone, t('Emergency contact phone')) ?? '') : '',
+    };
+    setFieldErrors(nextFieldErrors);
+    const reasonError = requestDetails.reason ? validateTextLength(requestDetails.reason, 'Reason', { max: 500 }) : undefined;
+    if (Object.values(nextFieldErrors).some(Boolean)) {
+      return;
+    }
+    if (reasonError) {
+      setFormError(t(reasonError));
       return;
     }
 

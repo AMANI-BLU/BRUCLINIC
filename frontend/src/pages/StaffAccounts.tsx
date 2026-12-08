@@ -176,22 +176,16 @@ export default function StaffAccounts() {
     e.preventDefault();
     if (isSubmitting) return;
     setCreateError(null);
-    // Mark all fields touched on submit
+    // Validate all fields on submit and display errors directly below each field
     setCreateTouched({ formName: true, formUsername: true, formEmail: true, formPhone: true });
-    const validationErrors = validateRequired(
-      { name: formName, username: formUsername, role: formRole },
-      { name: 'Name', username: 'Username', role: 'Role' },
-    );
-    const validationError = firstError(
-      ...Object.values(validationErrors),
-      validateTextLength(formName, 'Name', { min: 2, max: 150, required: true }),
-      validateTextLength(formUsername, 'Username', { min: 3, max: 60, required: true }),
-      formEmail ? validateEmail(formEmail) : undefined,
-      validateTextLength(formPhone, 'Phone number', { min: 8, max: 40, required: true }),
-      validatePhone(formPhone, 'Phone number'),
-    );
-    if (validationError) {
-      setCreateError(validationError);
+    const nextFieldErrors: Record<string, string> = {
+      formName: validateName(formName, 'Full Name') ?? '',
+      formUsername: validateUsername(formUsername, 'Username') ?? '',
+      formEmail: formEmail ? (validateEmail(formEmail, 'Email') ?? '') : '',
+      formPhone: !formPhone.trim() ? 'Phone number is required.' : (validatePhone(formPhone, 'Phone number') ?? ''),
+    };
+    setCreateFieldErrors(nextFieldErrors);
+    if (Object.values(nextFieldErrors).some(Boolean)) {
       return;
     }
     if (currentUser?.role === 'ict' && formRole === 'admin') {
@@ -259,24 +253,24 @@ export default function StaffAccounts() {
     event.preventDefault();
     if (!editTargetUser || savingEdit) return;
     setEditError(null);
-    // Mark all validated fields as touched on submit
+    // Validate all fields on submit and display errors directly below each field
     setEditTouched({ name: true, username: true, email: true, phone: true });
-    const validationError = firstError(
-      ...Object.values(validateRequired(
-        { name: editForm.name, username: editForm.username, role: editForm.role, email: editForm.email, phone: editForm.phone },
-        { name: 'Name', username: 'Username', role: 'Role', email: 'Email', phone: 'Phone number' },
-      )),
-      validateTextLength(editForm.name, 'Name', { min: 2, max: 150, required: true }),
-      validateTextLength(editForm.username, 'Username', { min: 3, max: 60, required: true }),
+    const nextEditErrors: Record<string, string> = {
+      name: validateName(editForm.name, 'Full Name') ?? '',
+      username: validateUsername(editForm.username, 'Username') ?? '',
+      email: !editForm.email.trim() ? 'Email is required.' : (validateEmail(editForm.email, 'Email') ?? ''),
+      phone: !editForm.phone.trim() ? 'Phone number is required.' : (validatePhone(editForm.phone, 'Phone number') ?? ''),
+    };
+    setEditFieldErrors(nextEditErrors);
+    const extraError = firstError(
       validateTextLength(editForm.roleTitle, 'Role title', { min: 1, max: 100, required: true }),
       validateTextLength(editForm.department, 'Department', { min: 1, max: 150, required: true }),
-      validateTextLength(editForm.email, 'Email', { min: 3, max: 180, required: true }),
-      validateEmail(editForm.email),
-      validateTextLength(editForm.phone, 'Phone number', { min: 8, max: 40, required: true }),
-      validatePhone(editForm.phone, 'Phone number'),
     );
-    if (validationError) {
-      setEditError(validationError);
+    if (Object.values(nextEditErrors).some(Boolean)) {
+      return;
+    }
+    if (extraError) {
+      setEditError(extraError);
       return;
     }
 
