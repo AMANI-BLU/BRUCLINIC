@@ -33,8 +33,11 @@ export default function FormValidation() {
   const { t } = useLanguage();
 
   useEffect(() => {
+    const shouldSkipForm = (form: HTMLFormElement | null) =>
+      Boolean(form && (form.noValidate || form.classList.contains('login-form') || form.dataset.noAutoValidation === 'true'));
+
     const paintControl = (control: ValidatableControl, reveal = false) => {
-      if (!control.willValidate || control.disabled || control.type === 'hidden') return true;
+      if (shouldSkipForm(control.form) || !control.willValidate || control.disabled || control.type === 'hidden') return true;
       if (reveal) control.dataset.adminlteValidationTouched = 'true';
 
       const touched = control.dataset.adminlteValidationTouched === 'true';
@@ -125,7 +128,7 @@ export default function FormValidation() {
 
     const onSubmit = (event: Event) => {
       const form = event.target;
-      if (!(form instanceof HTMLFormElement) || validateForm(form)) return;
+      if (!(form instanceof HTMLFormElement) || shouldSkipForm(form) || validateForm(form)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };
