@@ -343,6 +343,16 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
 }
 
+.login-input.is-invalid {
+  border-color: #ef4444;
+}
+
+.login-input-group .invalid-feedback {
+  color: #fca5a5;
+  font-size: 0.76rem;
+  margin-top: 0.3rem;
+}
+
 .login-input::placeholder {
   color: #64748b;
 }

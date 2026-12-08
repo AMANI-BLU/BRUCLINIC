@@ -164,12 +164,12 @@ export default function StaffAccounts() {
 
   const createFieldClass = (name: string) => {
     if (!createTouched[name]) return '';
-    return createFieldErrors[name] ? 'is-invalid' : 'is-valid';
+    return createFieldErrors[name] ? 'is-invalid' : '';
   };
 
   const editFieldClass = (name: string) => {
     if (!editTouched[name]) return '';
-    return editFieldErrors[name] ? 'is-invalid' : 'is-valid';
+    return editFieldErrors[name] ? 'is-invalid' : '';
   };
 
   const handleCreateSubmit = async (e: FormEvent) => {

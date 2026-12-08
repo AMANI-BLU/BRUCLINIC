@@ -144,6 +144,7 @@ export default function Login() {
                   id="login-username"
                   type="text"
                   required
+                  data-label="Username"
                   className="login-input"
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
@@ -164,6 +165,7 @@ export default function Login() {
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
                   required
+                  data-label="Password"
                   className="login-input"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}

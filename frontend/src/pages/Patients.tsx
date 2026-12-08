@@ -115,7 +115,7 @@ export default function Patients() {
 
   const fieldClass = (name: string) => {
     if (!touched[name]) return '';
-    return fieldErrors[name] ? 'is-invalid' : 'is-valid';
+    return fieldErrors[name] ? 'is-invalid' : '';
   };
   const [saving, setSaving] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
