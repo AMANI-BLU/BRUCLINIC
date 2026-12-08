@@ -800,7 +800,6 @@ export default function StaffAccounts() {
                       setFormName(e.target.value);
                       if (createTouched['formName']) validateCreateField('formName', e.target.value);
                     }}
-                    onBlur={(e) => { setCreateTouched(p => ({ ...p, formName: true })); validateCreateField('formName', e.target.value); }}
                   />
                   {createTouched['formName'] && createFieldErrors['formName'] && (
                       <div className="invalid-feedback">{t(createFieldErrors['formName'])}</div>
@@ -816,7 +815,6 @@ export default function StaffAccounts() {
                     value={formUsername}
                     className={createFieldClass('formUsername')}
                     onChange={(e) => handleUsernameChange(e.target.value)}
-                    onBlur={(e) => { setCreateTouched(p => ({ ...p, formUsername: true })); validateCreateField('formUsername', e.target.value); }}
                   />
                   {createTouched['formUsername'] && createFieldErrors['formUsername'] && (
                       <div className="invalid-feedback">{t(createFieldErrors['formUsername'])}</div>
@@ -871,7 +869,6 @@ export default function StaffAccounts() {
                       setFormEmail(e.target.value);
                       if (createTouched['formEmail']) validateCreateField('formEmail', e.target.value);
                     }}
-                    onBlur={(e) => { setCreateTouched(p => ({ ...p, formEmail: true })); validateCreateField('formEmail', e.target.value); }}
                   />
                   {createTouched['formEmail'] && createFieldErrors['formEmail'] && (
                       <div className="invalid-feedback">{t(createFieldErrors['formEmail'])}</div>
@@ -889,7 +886,6 @@ export default function StaffAccounts() {
                         setFormPhone(val);
                         if (createTouched['formPhone']) validateCreateField('formPhone', val);
                       }}
-                      onBlur={() => { setCreateTouched(p => ({ ...p, formPhone: true })); validateCreateField('formPhone', formPhone); }}
                       error={createTouched['formPhone'] ? createFieldErrors['formPhone'] : undefined}
                     />
                   </div>
@@ -976,7 +972,6 @@ export default function StaffAccounts() {
                         setEditForm(form => ({ ...form, name: event.target.value }));
                         if (editTouched['name']) validateEditField('name', event.target.value);
                       }}
-                      onBlur={event => { setEditTouched(p => ({ ...p, name: true })); validateEditField('name', event.target.value); }}
                     />
                     {editTouched['name'] && editFieldErrors['name'] && (
                       <div className="invalid-feedback">{t(editFieldErrors['name'])}</div>
@@ -993,7 +988,6 @@ export default function StaffAccounts() {
                         setEditForm(form => ({ ...form, username: event.target.value }));
                         if (editTouched['username']) validateEditField('username', event.target.value);
                       }}
-                      onBlur={event => { setEditTouched(p => ({ ...p, username: true })); validateEditField('username', event.target.value); }}
                     />
                     {editTouched['username'] && editFieldErrors['username'] && (
                       <div className="invalid-feedback">{t(editFieldErrors['username'])}</div>
@@ -1041,7 +1035,6 @@ export default function StaffAccounts() {
                         setEditForm(form => ({ ...form, email: event.target.value }));
                         if (editTouched['email']) validateEditField('email', event.target.value);
                       }}
-                      onBlur={event => { setEditTouched(p => ({ ...p, email: true })); validateEditField('email', event.target.value); }}
                     />
                     {editTouched['email'] && editFieldErrors['email'] && (
                       <div className="invalid-feedback">{t(editFieldErrors['email'])}</div>
@@ -1057,7 +1050,6 @@ export default function StaffAccounts() {
                         setEditForm(form => ({ ...form, phone: val }));
                         if (editTouched['phone']) validateEditField('phone', val);
                       }}
-                      onBlur={() => { setEditTouched(p => ({ ...p, phone: true })); validateEditField('phone', editForm.phone); }}
                       error={editTouched['phone'] ? editFieldErrors['phone'] : undefined}
                     />
                   </div>

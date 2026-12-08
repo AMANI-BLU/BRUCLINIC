@@ -99,9 +99,8 @@ export default function Patients() {
     setFieldErrors(prev => ({ ...prev, [name]: err ?? '' }));
   };
 
-  const handleFieldBlur = (name: string, value: string) => {
-    setTouched(prev => ({ ...prev, [name]: true }));
-    validateField(name, value);
+  const handleFieldBlur = (_name: string, _value: string) => {
+    // Validation runs consistently on form submit across all clinic forms.
   };
 
   const patchForm = (patch: Partial<PatientFormData>) => {

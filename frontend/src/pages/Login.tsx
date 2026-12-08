@@ -7,7 +7,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { apiGet } from '../api/client';
 import LanguageSelect from '../components/LanguageSelect';
 import type { UserRole } from '../types';
-import { validateRequired, validateTextLength } from '../utils/validation';
+import { validateRequired } from '../utils/validation';
 import LoadingButton from '../components/LoadingButton';
 import './Login.css';
 
@@ -20,7 +20,6 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loginBackground, setLoginBackground] = useState<string | null>(null);
 
@@ -35,25 +34,6 @@ export default function Login() {
   const loginBackgroundStyle: CSSProperties & { '--login-background-image'?: string } = loginBackground
     ? { '--login-background-image': `url("${loginBackground}")` }
     : {};
-
-  const getValidationErrors = () => {
-    const requiredErrors = validateRequired(
-      { username: username.trim(), password },
-      { username: 'Username', password: 'Password' },
-    );
-    const usernameError = validateTextLength(username, 'Username', { min: 3, max: 60, required: true });
-    const passwordError = validateTextLength(password, 'Password', { min: 1, max: 128, required: true });
-    return {
-      ...requiredErrors,
-      ...(usernameError ? { username: usernameError } : {}),
-      ...(passwordError ? { password: passwordError } : {}),
-    };
-  };
-
-  const validateField = (field: 'username' | 'password') => {
-    const errors = getValidationErrors();
-    setFieldErrors(previous => ({ ...previous, [field]: errors[field] || '' }));
-  };
 
   const getRoleLandingPage = (role?: UserRole): string => {
     switch (role) {
@@ -72,8 +52,10 @@ export default function Login() {
     event.preventDefault();
     if (isSubmitting) return;
     setErrorMessage(null);
-    const validationErrors = getValidationErrors();
-    setFieldErrors(validationErrors);
+    const validationErrors = validateRequired(
+      { username: username.trim(), password },
+      { username: 'Username', password: 'Password' },
+    );
     if (Object.keys(validationErrors).length > 0) {
       setErrorMessage(Object.values(validationErrors)[0]);
       return;
@@ -164,19 +146,12 @@ export default function Login() {
                   required
                   className="login-input"
                   value={username}
-                  onChange={(event) => {
-                    setUsername(event.target.value);
-                    setFieldErrors(previous => ({ ...previous, username: '' }));
-                  }}
-                  onBlur={() => validateField('username')}
-                  aria-invalid={Boolean(fieldErrors.username)}
-                  aria-describedby={fieldErrors.username ? 'login-username-error' : undefined}
+                  onChange={(event) => setUsername(event.target.value)}
                   placeholder={t('Username')}
                   autoComplete="username"
                   disabled={isSubmitting}
                 />
               </div>
-              {fieldErrors.username && <small id="login-username-error" className="login-field-error">{t(fieldErrors.username)}</small>}
             </div>
 
             <div className="login-input-group">
@@ -191,13 +166,7 @@ export default function Login() {
                   required
                   className="login-input"
                   value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    setFieldErrors(previous => ({ ...previous, password: '' }));
-                  }}
-                  onBlur={() => validateField('password')}
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
+                  onChange={(event) => setPassword(event.target.value)}
                   placeholder={t('Password')}
                   autoComplete="current-password"
                   disabled={isSubmitting}
@@ -215,7 +184,6 @@ export default function Login() {
                   {showPassword ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
                 </button>
               </div>
-              {fieldErrors.password && <small id="login-password-error" className="login-field-error">{t(fieldErrors.password)}</small>}
             </div>
 
             <LoadingButton type="submit" className="login-btn-submit" loading={isSubmitting} loadingLabel={t('Authenticating…')}>
