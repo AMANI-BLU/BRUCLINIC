@@ -8,7 +8,7 @@ import {
   Search, Trash2, Edit2, Eye, X, UserPlus, Users, Send,
   Activity, HeartPulse, FileText, Utensils
 } from 'lucide-react';
-import { firstError, validateEmail, validateName, validateNumber, validatePhone, validateRequired, validateTextLength, sanitizeInput } from '../utils/validation';
+import { validateEmail, validateName, validateNumber, validatePhone, validateTextLength, sanitizeInput } from '../utils/validation';
 import PhoneInput from '../components/AdminLTE/PhoneInput';
 import { calculatePatientAge, dateOfBirthForAge, patientCode, patientFullName, patientInitials, patientMatchesSearch, patientTypeClass } from '../utils/patient';
 import { diagnosisLabel } from '../utils/diagnosis';
