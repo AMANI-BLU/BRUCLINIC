@@ -17,7 +17,16 @@ interface DeveloperProfile {
 }
 
 const DEVELOPERS: DeveloperProfile[] = [
-  { name: 'Amanuel Solomon', photo: '/developers/amanuel-solomon.png', links: {} },
+  {
+    name: 'Amanuel Solomon',
+    photo: '/developers/amanuel-solomon.png',
+    links: {
+      telegram: 'https://t.me/amancil',
+      facebook: 'https://facebook.com/aman.amani.568632/',
+      linkedin: 'https://www.linkedin.com/in/amanibluz/',
+      github: 'https://github.com/AMANI-BLU/',
+    },
+  },
   { name: 'Kusse Halgete', photo: '/developers/kusse-halgete.jpg', links: {} },
 ];
 
