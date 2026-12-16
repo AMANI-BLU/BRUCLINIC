@@ -34,6 +34,7 @@ import AdminBackup         from './pages/AdminBackup';
 import PasswordChangeForm  from './components/PasswordChangeForm';
 import Messages            from './pages/Messages';
 import Notifications       from './pages/Notifications';
+import HelpSupport         from './pages/HelpSupport';
 import BannedPage          from './pages/BannedPage';
 import { checkIpBanStatus } from './api/client';
 import { NotificationProvider } from './context/NotificationContext';
@@ -333,6 +334,14 @@ function AppRoutes() {
                   element={
                     <ProtectedRoute allowed={[...ROLE.ALL]}>
                       <Notifications />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/help"
+                  element={
+                    <ProtectedRoute allowed={[...ROLE.ALL]}>
+                      <HelpSupport />
                     </ProtectedRoute>
                   }
                 />

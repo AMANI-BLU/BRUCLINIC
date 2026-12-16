@@ -5,7 +5,7 @@ import {
   Pill, Stethoscope, BarChart2, Menu, Bell, Settings,
   ChevronRight, LogOut, ClipboardList, Sun, Moon,
   ShieldCheck, ShieldAlert, Database, Wrench, AlertTriangle, MessageSquare,
-  CheckCircle2, ArrowRight, Trash2
+  CheckCircle2, ArrowRight, Trash2, CircleHelp
 } from 'lucide-react';
 import './Layout.css';
 import '../Maintenance/MaintenancePage.css';
@@ -39,6 +39,7 @@ const ALL_NAV_ITEMS: NavItemDef[] = [
   { to: '/records',        icon: ClipboardList,   label: 'Medical Records', roles: ['admin', 'receptionist', 'opd', 'emergency', 'laboratory'] },
   { to: '/messages',       icon: MessageSquare,   label: 'Messages' },
   { to: '/notifications',  icon: Bell,            label: 'Notifications' },
+  { to: '/help',           icon: CircleHelp,      label: 'Help & Support' },
   { to: '/pharmacy',       icon: Pill,            label: 'Pharmacy & Inventory', roles: ['admin', 'pharmacy'] },
   { to: '/doctors',        icon: Stethoscope,     label: 'Doctors',         roles: ['admin', 'opd'] },
   { to: '/reports',        icon: BarChart2,       label: 'Reports',         roles: ['admin'] },

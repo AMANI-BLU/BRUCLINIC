@@ -47,7 +47,7 @@ export default function EmergencyDashboard() {
   const { t } = useLanguage();
   const {
     erCases, emergencyBays, patients, medicines,
-    addERCase, updateERCase, completeEmergencyCase, referEmergencyCase, addEmergencyBay, deleteEmergencyBay, sendEmergencyToLabRequest, addPharmacyOrder,
+    addERCase, updateERCase, completeEmergencyCase, referEmergencyCase, addEmergencyBay, deleteEmergencyBay, sendEmergencyToLabRequest, sendEmergencyToPharmacyRequest,
   } = useClinic();
   const { currentUser } = useAuth();
 
@@ -358,10 +358,7 @@ export default function EmergencyDashboard() {
     }
     try {
       setSavingPharmacy(true);
-      await addPharmacyOrder({
-        patientId: pharmacyOrderCase.patientId,
-        patientName: pharmacyOrderCase.patientName,
-        doctorId: undefined,
+      await sendEmergencyToPharmacyRequest(pharmacyOrderCase.id, {
         doctorName: normalizeDoctorName(currentUser?.name) || 'Emergency clinician',
         medicines: medicineLines.map(line => ({
           medicineId: line.isExternal ? undefined : line.medicineId,
@@ -373,7 +370,6 @@ export default function EmergencyDashboard() {
           instructions: line.instructions.trim(),
           isExternal: Boolean(line.isExternal),
         })),
-        status: 'Pending',
         notes: [
           pharmacyNotes.trim(),
           pharmacyOrderCase.diagnosis ? `Diagnosis: ${pharmacyOrderCase.diagnosis}` : '',

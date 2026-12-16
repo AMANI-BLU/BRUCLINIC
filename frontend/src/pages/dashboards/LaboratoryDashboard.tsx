@@ -67,7 +67,7 @@ export default function LaboratoryDashboard() {
 
   const [search, setSearch] = useState('');
   const [filterCategory, setFilterCategory] = useState<string>('All');
-  const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [statusFilter, setStatusFilter] = useState<string>('Requested');
   const [priorityFilter, setPriorityFilter] = useState<string>('All');
   const [resultModal, setResultModal] = useState<LabOrder[] | null>(null);
 
@@ -91,20 +91,26 @@ export default function LaboratoryDashboard() {
     return [...groups.entries()].map(([id, orders]) => {
       const sortedOrders = [...orders].sort((left, right) => left.orderedAt.localeCompare(right.orderedAt));
       return { id, orders: sortedOrders, first: sortedOrders[0] };
-    }).sort((left, right) => right.first.orderedAt.localeCompare(left.first.orderedAt));
+    }).sort((left, right) => left.first.orderedAt.localeCompare(right.first.orderedAt));
   }, [labOrders]);
 
-  const filteredGroups = requestGroups.filter(group => {
+  const requestedGroupCount = requestGroups.filter(group => group.orders.some(order => order.status !== 'Completed')).length;
+  const completedGroupCount = requestGroups.filter(group => group.orders.some(order => order.status === 'Completed')).length;
+  const groupsForStatus = requestGroups.map(group => ({
+    ...group,
+    orders: group.orders.filter(order => statusFilter === 'All'
+      || (statusFilter === 'Requested' && order.status !== 'Completed')
+      || (statusFilter === 'Completed' && order.status === 'Completed')),
+  })).filter(group => group.orders.length > 0);
+
+  const filteredGroups = groupsForStatus.filter(group => {
     const matchCat = filterCategory === 'All' || group.orders.some(order => order.category === filterCategory);
-    const matchStatus = statusFilter === 'All'
-      || (statusFilter === 'Completed' && group.orders.every(order => order.status === 'Completed'))
-      || (statusFilter === 'Requested' && group.orders.some(order => order.status !== 'Completed'));
     const matchPriority = priorityFilter === 'All' || group.orders.some(order => order.priority === priorityFilter);
     const searchValue = search.toLowerCase();
     const matchSearch = group.orders.some(order => order.patientName.toLowerCase().includes(searchValue)
       || order.testName.toLowerCase().includes(searchValue)
       || order.id.toLowerCase().includes(searchValue));
-    return matchCat && matchStatus && matchPriority && matchSearch;
+    return matchCat && matchPriority && matchSearch;
   });
 
   const resultPatient = resultModal?.[0] ? patients.find(patient => patient.id === resultModal[0].patientId) : undefined;
@@ -317,6 +323,17 @@ export default function LaboratoryDashboard() {
           </div>
         </div>
 
+        <div className="lab-request-result-tabs" role="group" aria-label={t('Laboratory request status')}>
+          <button type="button" className={`btn btn-sm ${statusFilter === 'Requested' ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setStatusFilter('Requested')} aria-pressed={statusFilter === 'Requested'}>
+            {t('Requested')} <span className="badge text-bg-light ms-1">{requestedGroupCount}</span>
+          </button>
+          <button type="button" className={`btn btn-sm ${statusFilter === 'Completed' ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setStatusFilter('Completed')} aria-pressed={statusFilter === 'Completed'}>
+            {t('Results sent')} <span className="badge text-bg-light ms-1">{completedGroupCount}</span>
+          </button>
+          <button type="button" className={`btn btn-sm ${statusFilter === 'All' ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setStatusFilter('All')} aria-pressed={statusFilter === 'All'}>
+            {t('All')}
+          </button>
+        </div>
         <div className="card-body p-0">
           <div className="table-wrapper lab-table-scroll">
             <table className="lab-orders-table">
@@ -370,7 +387,7 @@ export default function LaboratoryDashboard() {
                       <td>
                         <div className="lab-status-cell">
                           <span className={`badge ${pending === 0 ? 'badge-green' : 'badge-gray'}`}>
-                            {pending === 0 ? 'Results released' : `${completed.length}/${orders.length} complete`}
+                            {pending === 0 ? 'Results released' : statusFilter === 'Requested' ? `${orders.length} requested` : `${completed.length}/${orders.length} complete`}
                           </span>
                           {orders.some(order => order.star) && <span className="badge badge-red" style={{ marginLeft: 4 }}>STAT</span>}
                           <small>{pending === 0 ? 'Results verified' : 'Awaiting laboratory result'}</small>

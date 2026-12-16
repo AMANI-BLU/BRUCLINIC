@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import {
   completeEmergencyCase, completeOpdConsultation, createCardToOpdRequest, dispensePharmacyOrder,
-  completeLabRequest, referOutside, saveOpdAssessment, sendEmergencyToLabRequest, sendOpdToLabRequest, sendOpdToPharmacyRequest,
+  completeLabRequest, referOutside, saveOpdAssessment, sendEmergencyToLabRequest, sendEmergencyToPharmacyRequest, sendOpdToLabRequest, sendOpdToPharmacyRequest,
   referEmergencyCase, transferToEmergency,
 } from '../services/clinicWorkflows.js';
 import { sendError, sendJson } from '../utils/http.js';
@@ -17,6 +17,7 @@ const handlers = {
   'transfer-to-emergency': { roles: ['admin', 'receptionist', 'opd'], run: request => transferToEmergency(request.body.queueItemId, request.body, request.user) },
   'opd-to-lab': { roles: ['admin', 'opd'], run: request => sendOpdToLabRequest(request.body.queueItemId, request.body) },
   'emergency-to-lab': { roles: ['admin', 'emergency'], run: request => sendEmergencyToLabRequest(request.body.emergencyCaseId, request.body) },
+  'emergency-to-pharmacy': { roles: ['admin', 'emergency'], run: request => sendEmergencyToPharmacyRequest(request.body.emergencyCaseId, request.body) },
   'lab-to-opd': { roles: ['admin', 'laboratory'], run: request => completeLabRequest(request.body.queueItemId, request.body.results) },
   'opd-to-pharmacy': { roles: ['admin', 'opd'], run: request => sendOpdToPharmacyRequest(request.body.queueItemId, request.body) },
   'complete-consultation': { roles: ['admin', 'opd'], run: request => completeOpdConsultation(request.body.queueItemId, { ...request.body.recordData, doctorId: request.user?.role === 'opd' ? request.user.id : request.body.recordData.doctorId }) },
@@ -71,6 +72,22 @@ async function executeWorkflow(action, request, response) {
     }
     validateText(request.body.doctorName, 'Requesting clinician', { required: false, max: 150 });
     validateText(request.body.doctorDiagnosis, 'Working diagnosis', { required: false, max: 1000 });
+    validateText(request.body.notes, 'Clinical notes', { required: false, max: 5000 });
+  }
+  if (action === 'emergency-to-pharmacy') {
+    validateText(request.body.emergencyCaseId, 'Emergency case', { required: true, max: 80 });
+    if (!Array.isArray(request.body.medicines) || request.body.medicines.length === 0 || request.body.medicines.length > 100) {
+      return sendError(response, 422, 'Select between 1 and 100 prescription items');
+    }
+    for (const medicine of request.body.medicines) {
+      assertPlainObject(medicine);
+      validateText(medicine.name, 'Medicine name', { required: true, max: 180 });
+      validateText(medicine.instructions, 'Instructions', { required: false, max: 1000 });
+      if (medicine.quantity !== undefined && (!Number.isFinite(Number(medicine.quantity)) || Number(medicine.quantity) < 0)) {
+        return sendError(response, 422, 'Medicine quantity must be zero or more');
+      }
+    }
+    validateText(request.body.doctorName, 'Requesting clinician', { required: false, max: 180 });
     validateText(request.body.notes, 'Clinical notes', { required: false, max: 5000 });
   }
   if (action === 'lab-to-opd') {

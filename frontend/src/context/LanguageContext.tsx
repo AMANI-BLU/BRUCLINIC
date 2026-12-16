@@ -529,6 +529,15 @@ const translations: Record<Exclude<Language, 'en'>, Record<string, string>> = {
 
 const additionalTranslations: Record<Exclude<Language, 'en'>, Record<string, string>> = {
   om: {
+    'Help & Support': 'Gargaarsa fi Deeggarsa', 'Guides and contact details for BruClinic staff.': 'Qajeelfama fi odeeffannoo quunnamtii hojjettoota BruClinic.',
+    'Developers': 'Misoomsitoota', 'BruClinic developer': 'Misoomsaa BruClinic', 'Developer project': 'Pirojektii misoomsaa',
+    'Manual language': 'Afaan qajeelfamaa', 'Download selected manual': 'Qajeelfama filatame buufadhu',
+    'Contact developers': 'Qaama misoomsaa quunnami', 'Open the BruClinic project page to reach the development team.': 'Garee misoomsaa quunnachuuf fuula pirojektii BruClinic bani.',
+    'BruClinic project page': 'Fuula pirojektii BruClinic', 'Clinic contact': 'Quunnamtii kilinikaa',
+    'User manual': 'Qajeelfama fayyadamaa', 'Read the staff guide below or download a copy for offline use.': 'Qajeelfama hojjettootaa asii gadi dubbisi ykn yeroo interneetii hin jirre fayyadamuuf buufadhu.',
+    'Download user manual (DOCX)': 'Qajeelfama fayyadamaa buufadhu (DOCX)', 'BruClinic staff guide': 'Qajeelfama hojjettoota BruClinic',
+    'Browse the manual here. Use the download button above to save it.': 'Qajeelfama asitti ilaali. Olitti jiru buufadhu jedhuun kuusi.',
+    'Laboratory request status': 'Haala gaaffii laaboraatoorii', 'Results sent': 'Bu’aan ergame', 'Requested': 'Kan gaafatame',
     'Today': 'Har’a', 'Yesterday': 'Kaleessa', 'Recent': 'Dhiheenya', 'Online': 'Toora irra jira',
     'Last seen unavailable': 'Yeroo dhumaa itti mul’ate hin jiru', 'Last seen today at': 'Har’a dhuma irratti sa’aatii',
     'Last seen': 'Dhuma irratti', 'at': 'sa’aatii', 'Could not sync messages.': 'Ergaawwan walsimsiisuun hin danda’amne.',
@@ -694,6 +703,15 @@ const additionalTranslations: Record<Exclude<Language, 'en'>, Record<string, str
     'Export': 'Buusi', 'Import': 'Galchi', 'validated': 'mirkanaa’e',
   },
   am: {
+    'Help & Support': 'እገዛ እና ድጋፍ', 'Guides and contact details for BruClinic staff.': 'ለBruClinic ሰራተኞች መመሪያዎች እና የመገናኛ መረጃ።',
+    'Developers': 'ገንቢዎች', 'BruClinic developer': 'የBruClinic ገንቢ', 'Developer project': 'የገንቢዎች ፕሮጀክት',
+    'Manual language': 'የመመሪያ ቋንቋ', 'Download selected manual': 'የተመረጠውን መመሪያ ያውርዱ',
+    'Contact developers': 'ከገንቢዎች ጋር ይገናኙ', 'Open the BruClinic project page to reach the development team.': 'የልማት ቡድኑን ለማግኘት የBruClinic ፕሮጀክት ገጹን ይክፈቱ።',
+    'BruClinic project page': 'የBruClinic ፕሮጀክት ገጽ', 'Clinic contact': 'የክሊኒኩ መገናኛ',
+    'User manual': 'የተጠቃሚ መመሪያ', 'Read the staff guide below or download a copy for offline use.': 'ከታች ያለውን የሰራተኞች መመሪያ ያንብቡ ወይም ከመስመር ውጭ ለመጠቀም ያውርዱ።',
+    'Download user manual (DOCX)': 'የተጠቃሚ መመሪያን ያውርዱ (DOCX)', 'BruClinic staff guide': 'የBruClinic ሰራተኞች መመሪያ',
+    'Browse the manual here. Use the download button above to save it.': 'መመሪያውን እዚህ ይመልከቱ። ለማስቀመጥ ከላይ ያለውን የማውረድ ቁልፍ ይጠቀሙ።',
+    'Laboratory request status': 'የላቦራቶሪ ጥያቄ ሁኔታ', 'Results sent': 'የተላኩ ውጤቶች', 'Requested': 'የተጠየቁ',
     'Today': 'ዛሬ', 'Yesterday': 'ትናንት', 'Recent': 'በቅርቡ', 'Online': 'መስመር ላይ',
     'Last seen unavailable': 'የመጨረሻ የታየበት ጊዜ የለም', 'Last seen today at': 'ዛሬ መጨረሻ የታየው በ',
     'Last seen': 'መጨረሻ የታየው', 'at': 'በ', 'Could not sync messages.': 'መልዕክቶችን ማመሳሰል አልተቻለም።',

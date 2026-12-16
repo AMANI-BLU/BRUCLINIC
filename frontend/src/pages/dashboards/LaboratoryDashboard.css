@@ -56,6 +56,8 @@
 .lab-workbench-heading { min-width: 0; }
 .lab-workbench-heading .card-title { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--clr-text-primary); font-size: 0.94rem; font-weight: 700; }
 .lab-workbench-heading p { margin: 0.25rem 0 0; color: var(--clr-text-muted); font-size: 0.74rem; }
+.lab-request-result-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.7rem 1rem; border-top: 1px solid var(--clr-border); background: var(--clr-bg-surface); }
+.lab-request-result-tabs .btn { min-width: 7.2rem; }
 .lab-table-controls { display: flex; align-items: center; justify-content: flex-end; gap: 0.55rem; flex-wrap: wrap; }
 .lab-search-control { width: min(17rem, 100%); }
 .lab-search-control input { width: 100%; padding: 0.45rem 0.65rem; font-size: 0.78rem; }

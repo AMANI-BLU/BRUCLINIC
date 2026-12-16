@@ -1,0 +1,35 @@
+.help-support-page { display: flex; flex-direction: column; gap: 1rem; }
+.help-support-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.help-contact-card, .help-manual-download-card { min-height: 190px; }
+.help-developers-section { display: grid; gap: 0.65rem; }
+.help-section-heading h2 { margin: 0; color: var(--clr-text-primary); font-size: 1rem; font-weight: 700; }
+.help-section-heading p { margin: 0.15rem 0 0; color: var(--clr-text-muted); font-size: 0.75rem; }
+.help-developer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.help-developer-card { display: flex; flex-direction: row; align-items: center; gap: 1rem; min-width: 0; min-height: 132px; margin: 0; padding: 1rem; }
+.help-developer-photo { width: 94px; height: 94px; flex: 0 0 94px; border: 1px solid var(--clr-border); border-radius: 50%; object-fit: cover; object-position: center 30%; background: var(--clr-bg-hover); }
+.help-developer-copy { min-width: 0; }
+.help-developer-copy h3 { margin: 0; color: var(--clr-text-primary); font-size: 0.94rem; font-weight: 700; }
+.help-developer-copy p { margin: 0.2rem 0 0.6rem; color: var(--clr-text-muted); font-size: 0.74rem; }
+.help-developer-socials { display: flex; gap: 0.42rem; }
+.help-social-link { display: inline-grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid transparent; border-radius: 50%; color: #fff; transition: filter 130ms ease, transform 130ms ease; }
+.help-social-link:hover { color: #fff; filter: brightness(0.92); transform: translateY(-1px); }
+.help-social-link svg { width: 15px; height: 15px; fill: currentColor; }
+.help-social-telegram { background: #229ed9; }
+.help-social-facebook { background: #1877f2; }
+.help-social-linkedin { background: #0a66c2; }
+.help-social-github { background: #24292f; }
+.help-social-link.is-unlinked { opacity: 0.38; }
+.help-manual-language-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.7rem 1rem; border-top: 1px solid var(--clr-border); }
+.help-manual-preview { display: block; width: 100%; height: min(74vh, 900px); min-height: 540px; border: 0; border-top: 1px solid var(--clr-border); background: #fff; }
+.help-contact-link, .help-download-link { display: inline-flex; align-items: center; gap: 0.4rem; width: fit-content; text-decoration: none; }
+.help-clinic-contact { display: flex; align-items: center; gap: 0.55rem; margin-top: 1rem; color: var(--clr-text-muted); font-size: 0.76rem; }
+.help-clinic-contact > span { display: grid; gap: 0.12rem; }
+.help-clinic-contact strong { color: var(--clr-text-secondary); }
+.help-clinic-contact a { color: var(--clr-primary-400); text-decoration: none; }
+.help-manual-card { overflow: hidden; }
+.help-manual-header { padding: 0.9rem 1rem !important; }
+.help-manual-header > div { display: grid; gap: 0.2rem; }
+.help-manual-header h2 { display: flex; align-items: center; gap: 0.45rem; margin: 0; color: var(--clr-text-primary); font-size: 0.95rem; font-weight: 700; }
+.help-manual-header p { margin: 0; color: var(--clr-text-muted); font-size: 0.74rem; }
+@media (max-width: 767.98px) { .help-support-grid, .help-developer-grid { grid-template-columns: 1fr; } .help-manual-preview { height: 68vh; min-height: 440px; } }
+@media (max-width: 420px) { .help-developer-photo { width: 76px; height: 76px; flex-basis: 76px; } .help-developer-card { gap: 0.75rem; padding: 0.8rem; } }

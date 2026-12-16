@@ -217,8 +217,23 @@ export async function sendOpdToLabRequest(queueItemId, data) {
     const duplicateRequests = uniqueRequests.filter(test => duplicateKeys.has(requestKey(test)));
     const newRequests = uniqueRequests.filter(test => !duplicateKeys.has(requestKey(test)));
     if (newRequests.length === 0) {
-      const duplicateLabels = [...new Set([...requests.map(test => String(test.testName).trim()), ...inputDuplicateNames])].join(', ');
-      throw workflowError(`These laboratory investigations are already pending for this visit: ${duplicateLabels}`, 409);
+      const activeOrders = await client.query(
+        `SELECT id, test_name, category, request_group_id FROM lab_orders
+         WHERE queue_item_id = $1 AND status <> 'Completed'
+         ORDER BY created_at ASC`,
+        [queueItemId],
+      );
+      return {
+        queueItem: normalizeQueueRow(queueItem),
+        labOrderId: activeOrders.rows[0]?.id || queueItem.lab_order_id || null,
+        labOrderIds: activeOrders.rows.map(order => order.id),
+        requestGroupId: activeOrders.rows[0]?.request_group_id || null,
+        duplicateTestNames: [...new Set([
+          ...duplicateRequests.map(test => String(test.testName).trim()),
+          ...inputDuplicateNames,
+        ])],
+        alreadyPending: true,
+      };
     }
     const groupId = workflowId('LABREQ');
     const doctorId = data.doctorId || queueItem.assigned_doctor_id || null;
@@ -295,12 +310,36 @@ export async function sendEmergencyToLabRequest(emergencyCaseId, data) {
     const requestGroupId = workflowId('LABREQ');
     const doctorName = data.doctorName || emergencyCase.attending_doctor || 'Emergency clinician';
     const clinicalNotes = [
+      `Emergency case ${emergencyCaseId}`,
       data.doctorDiagnosis ? `Diagnosis: ${String(data.doctorDiagnosis).trim()}` : '',
       data.notes ? String(data.notes).trim() : '',
     ].filter(Boolean).join('\n');
+    const existingOrders = await client.query(
+      `SELECT id, test_name, category, specimen_type, request_group_id
+       FROM lab_orders
+       WHERE patient_id = $1 AND status <> 'Completed'
+         AND POSITION($2 IN COALESCE(notes, '')) > 0`,
+      [emergencyCase.patient_id, `Emergency case ${emergencyCaseId}`],
+    );
+    const existingKeys = new Set(existingOrders.rows.map(row => [row.test_name, row.category, row.specimen_type]
+      .map(value => String(value || '').trim().toLowerCase()).join('|')));
+    const duplicateRequests = uniqueRequests.filter(test => existingKeys.has(
+      [test.testName, test.category, test.specimenType].map(value => String(value || '').trim().toLowerCase()).join('|'),
+    ));
+    const newRequests = uniqueRequests.filter(test => !existingKeys.has(
+      [test.testName, test.category, test.specimenType].map(value => String(value || '').trim().toLowerCase()).join('|'),
+    ));
+    if (!newRequests.length) {
+      return {
+        requestGroupId: existingOrders.rows[0]?.request_group_id || null,
+        labOrderIds: existingOrders.rows.map(order => order.id),
+        duplicateTestNames: duplicateRequests.map(test => test.testName),
+        alreadyPending: true,
+      };
+    }
     const labOrderIds = [];
 
-    for (const test of uniqueRequests) {
+    for (const test of newRequests) {
       const id = workflowId('LAB');
       const notes = [test.technologistInstructions || test.notes, clinicalNotes].filter(Boolean).join('\n');
       await client.query(
@@ -313,7 +352,12 @@ export async function sendEmergencyToLabRequest(emergencyCaseId, data) {
       labOrderIds.push(id);
     }
 
-    return { requestGroupId, labOrderIds };
+    return {
+      requestGroupId,
+      labOrderIds,
+      duplicateTestNames: duplicateRequests.map(test => test.testName),
+      alreadyPending: false,
+    };
   });
 }
 
@@ -513,6 +557,19 @@ export async function sendOpdToPharmacyRequest(queueItemId, data) {
     const queueResult = await client.query('SELECT * FROM queue_items WHERE id = $1 FOR UPDATE', [queueItemId]);
     const queueItem = queueResult.rows[0]; if (!queueItem) throw workflowError('Queue item not found', 404);
     requireDoctorQueueStage(queueItem);
+    const existingPending = await client.query(
+      `SELECT id FROM pharmacy_orders
+       WHERE queue_item_id = $1 AND status IN ('Pending', 'Partial')
+       ORDER BY created_at ASC LIMIT 1 FOR UPDATE`,
+      [queueItemId],
+    );
+    if (existingPending.rows[0]) {
+      return {
+        queueItem: normalizeQueueRow(queueItem),
+        pharmacyOrderId: existingPending.rows[0].id,
+        alreadyPending: true,
+      };
+    }
     const orderId = workflowId('RX'); const doctorId = data.doctorId || queueItem.assigned_doctor_id || null; const doctorName = data.doctorName || queueItem.assigned_doctor_name || 'OPD clinician';
 
     // Canonicalize prescribed medicines with pharmacy catalogue inventory to prevent misspellings & stock mismatches
@@ -581,7 +638,55 @@ export async function sendOpdToPharmacyRequest(queueItemId, data) {
     });
 
     const updated = await client.query('SELECT * FROM queue_items WHERE id = $1', [queueItemId]);
-    return { queueItem: normalizeQueueRow(updated.rows[0]), pharmacyOrderId: orderId };
+    return { queueItem: normalizeQueueRow(updated.rows[0]), pharmacyOrderId: orderId, alreadyPending: false };
+  });
+}
+
+export async function sendEmergencyToPharmacyRequest(emergencyCaseId, data) {
+  requireValue(emergencyCaseId, 'emergencyCaseId');
+  requireValue(data?.medicines, 'medicines');
+  if (!Array.isArray(data.medicines) || data.medicines.length === 0) {
+    throw workflowError('medicines must be a non-empty array');
+  }
+
+  return withTransaction(async client => {
+    const caseResult = await client.query('SELECT * FROM emergency_cases WHERE id = $1 FOR UPDATE', [emergencyCaseId]);
+    const emergencyCase = caseResult.rows[0];
+    if (!emergencyCase) throw workflowError('Emergency case not found', 404);
+    if (['Discharged', 'Transferred'].includes(emergencyCase.status)) {
+      throw workflowError('This emergency case is closed and cannot receive new pharmacy orders.', 409);
+    }
+
+    const medicines = data.medicines.map(item => ({
+      ...item,
+      name: String(item.name || '').trim(),
+      quantity: Number(item.quantity || 0),
+    }));
+    if (medicines.some(item => !item.name)) throw workflowError('Each prescription item must have a medicine name');
+    const doctorName = data.doctorName || emergencyCase.attending_doctor || 'Emergency clinician';
+    const notes = [
+      `Emergency case ${emergencyCaseId}`,
+      data.notes ? String(data.notes).trim() : '',
+    ].filter(Boolean).join('\n');
+
+    const duplicate = await client.query(
+      `SELECT id FROM pharmacy_orders
+       WHERE patient_id = $1 AND status IN ('Pending', 'Partial')
+         AND medicines = $2::jsonb
+         AND POSITION($3 IN COALESCE(notes, '')) > 0
+       ORDER BY created_at ASC LIMIT 1`,
+      [emergencyCase.patient_id, JSON.stringify(medicines), `Emergency case ${emergencyCaseId}`],
+    );
+    if (duplicate.rows[0]) return { pharmacyOrderId: duplicate.rows[0].id, alreadyPending: true };
+
+    const orderId = workflowId('RX');
+    await client.query(
+      `INSERT INTO pharmacy_orders
+       (id, patient_id, patient_name, doctor_id, doctor_name, prescribed_at, medicines, status, notes)
+       VALUES ($1, $2, $3, NULL, $4, $5, $6, 'Pending', $7)`,
+      [orderId, emergencyCase.patient_id, emergencyCase.patient_name, doctorName, nowTime(), JSON.stringify(medicines), notes || null],
+    );
+    return { pharmacyOrderId: orderId, alreadyPending: false };
   });
 }
 

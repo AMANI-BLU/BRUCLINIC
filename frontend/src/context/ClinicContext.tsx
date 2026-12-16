@@ -31,6 +31,7 @@ interface ClinicContextType {
   sendOpdToLabRequest: (queueItemId: string, data: { testName?: string; category?: LabOrder['category']; priority: Priority; specimenType?: string; unit?: string; referenceRange?: string; star?: boolean; technologistInstructions?: string; notes?: string; doctorId?: string; doctorName?: string; doctorDiagnosis?: string; consultationNotes?: string; tests?: Array<{ testName: string; category: string; specimenType: string; unit?: string; referenceRange?: string; star?: boolean; technologistInstructions?: string }> }) => Promise<void>;
   sendEmergencyToLabRequest: (emergencyCaseId: string, data: { tests: Array<{ testName: string; category: string; specimenType: string; unit?: string; referenceRange?: string; star?: boolean; technologistInstructions?: string }>; priority: Priority; doctorName?: string; doctorDiagnosis?: string; notes?: string }) => Promise<void>;
   sendOpdToPharmacyRequest: (queueItemId: string, data: { medicines: Array<{ medicineId?: string; name: string; quantity?: number; instructions?: string; isExternal?: boolean; dosage?: string; frequency?: string; duration?: string }>; doctorId?: string; doctorName?: string; notes?: string; doctorDiagnosis?: string; pregnancyStatus?: 'Pregnant' | 'Non-Pregnant' | string }) => Promise<void>;
+  sendEmergencyToPharmacyRequest: (emergencyCaseId: string, data: { medicines: Array<{ medicineId?: string; name: string; quantity?: number; instructions?: string; isExternal?: boolean; dosage?: string; frequency?: string; duration?: string }>; doctorName?: string; notes?: string }) => Promise<void>;
   completeOpdConsultation: (queueItemId: string, record: Omit<MedicalRecord, 'id' | 'prescription'> & { prescription?: MedicalRecord['prescription'] }) => Promise<void>;
   saveOpdAssessment: (queueItemId: string, record: Partial<Omit<MedicalRecord, 'id' | 'patientId' | 'patientName'>>) => Promise<void>;
   referOutside: (queueItemId: string, data: { destination: string; reason: string; doctorName: string; recordData: Partial<Omit<MedicalRecord, 'id' | 'patientId' | 'patientName'>>; referralDetails?: { occupation?: string; patientHistory?: string; physicalExamination?: string; actionTaken?: string; referralNumber?: string } }) => Promise<void>;
@@ -250,19 +251,35 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
     return item as ClinicQueueItem;
   }, [refresh, token]);
   const sendOpdToLabRequest = useCallback(async (queueItemId: string, data: Parameters<ClinicContextType['sendOpdToLabRequest']>[1]) => {
-    const response = await apiPost<{ data?: { duplicateTestNames?: string[] } }>('/workflows/opd-to-lab', { queueItemId, ...data }, token);
+    const response = await apiPost<{ data?: { alreadyPending?: boolean; duplicateTestNames?: string[] } }>('/workflows/opd-to-lab', { queueItemId, ...data }, token);
     await refresh();
     const duplicates = response.data?.duplicateTestNames || [];
-    notifyActionSuccess(duplicates.length
-      ? `Laboratory request sent. Already-pending tests skipped: ${duplicates.join(', ')}`
-      : 'Laboratory request sent');
+    notifyActionSuccess(response.data?.alreadyPending
+      ? `These laboratory investigations are already pending: ${duplicates.join(', ') || 'request already in queue'}`
+      : duplicates.length
+        ? `Laboratory request sent. Already-pending tests skipped: ${duplicates.join(', ')}`
+        : 'Laboratory request sent');
   }, [refresh, token]);
   const sendEmergencyToLabRequest = useCallback(async (emergencyCaseId: string, data: Parameters<ClinicContextType['sendEmergencyToLabRequest']>[1]) => {
-    await apiPost('/workflows/emergency-to-lab', { emergencyCaseId, ...data }, token);
+    const response = await apiPost<{ data?: { alreadyPending?: boolean; duplicateTestNames?: string[] } }>('/workflows/emergency-to-lab', { emergencyCaseId, ...data }, token);
     await refresh({ silent: true });
-    notifyActionSuccess('Emergency laboratory request sent');
+    const duplicates = response.data?.duplicateTestNames || [];
+    notifyActionSuccess(response.data?.alreadyPending
+      ? `These emergency laboratory tests are already pending: ${duplicates.join(', ') || 'request already in queue'}`
+      : duplicates.length
+        ? `Emergency laboratory request sent. Already-pending tests skipped: ${duplicates.join(', ')}`
+        : 'Emergency laboratory request sent');
   }, [refresh, token]);
-  const sendOpdToPharmacyRequest = useCallback(async (queueItemId: string, data: Parameters<ClinicContextType['sendOpdToPharmacyRequest']>[1]) => { await apiPost('/workflows/opd-to-pharmacy', { queueItemId, ...data }, token); await refresh(); notifyActionSuccess('Prescription sent to Pharmacy'); }, [refresh, token]);
+  const sendOpdToPharmacyRequest = useCallback(async (queueItemId: string, data: Parameters<ClinicContextType['sendOpdToPharmacyRequest']>[1]) => {
+    const response = await apiPost<{ data?: { alreadyPending?: boolean } }>('/workflows/opd-to-pharmacy', { queueItemId, ...data }, token);
+    await refresh();
+    notifyActionSuccess(response.data?.alreadyPending ? 'A prescription for this visit is already pending at Pharmacy' : 'Prescription sent to Pharmacy');
+  }, [refresh, token]);
+  const sendEmergencyToPharmacyRequest = useCallback(async (emergencyCaseId: string, data: Parameters<ClinicContextType['sendEmergencyToPharmacyRequest']>[1]) => {
+    const response = await apiPost<{ data?: { alreadyPending?: boolean } }>('/workflows/emergency-to-pharmacy', { emergencyCaseId, ...data }, token);
+    await refresh({ silent: true });
+    notifyActionSuccess(response.data?.alreadyPending ? 'This prescription is already pending at Pharmacy' : 'Emergency prescription sent to Pharmacy');
+  }, [refresh, token]);
   const completeOpdConsultation = useCallback(async (queueItemId: string, record: Omit<MedicalRecord, 'id' | 'prescription'> & { prescription?: MedicalRecord['prescription'] }) => { await apiPost('/workflows/complete-consultation', { queueItemId, recordData: record }, token); await refresh(); notifyActionSuccess('Consultation completed'); }, [refresh, token]);
   const saveOpdAssessment = useCallback(async (queueItemId: string, record: Partial<Omit<MedicalRecord, 'id' | 'patientId' | 'patientName'>>) => { await apiPost('/workflows/save-assessment', { queueItemId, recordData: record }, token); await refresh(); notifyActionSuccess('Assessment saved without completing the visit'); }, [refresh, token]);
   const referOutside = useCallback(async (queueItemId: string, data: Parameters<ClinicContextType['referOutside']>[1]) => { await apiPost('/workflows/refer-outside', { queueItemId, ...data }, token); await refresh(); notifyActionSuccess('External referral recorded'); }, [refresh, token]);
@@ -433,6 +450,7 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
     addPatient, updatePatient, deletePatient, addAppointment, updateAppointment, deleteAppointment, addRecord, listClinicDocuments, issueClinicDocument, addMedicine, updateMedicineStock, updateMedicine,
     addToQueue, updateQueueItem, removeFromQueue, sendCardToOpdRequest, sendOpdToLabRequest, sendEmergencyToLabRequest, sendOpdToPharmacyRequest, completeOpdConsultation, saveOpdAssessment, referOutside, transferToEmergency,
     addERCase, updateERCase, completeEmergencyCase, referEmergencyCase, addEmergencyBay, deleteEmergencyBay, addLabOrder, updateLabOrder, updateLabOrderGroup, addPharmacyOrder, dispensePharmacyOrder,
+    sendEmergencyToPharmacyRequest,
   }}>{children}</ClinicContext.Provider>;
 }
 
