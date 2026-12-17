@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Download, ExternalLink, LifeBuoy, Mail, Send } from 'lucide-react';
+import { BookOpen, Download, ExternalLink, LifeBuoy, Mail, Phone, Send } from 'lucide-react';
 import { LANGUAGE_OPTIONS, useLanguage, type Language } from '../context/LanguageContext';
 import './HelpSupport.css';
 
@@ -13,6 +13,8 @@ type SocialPlatform = 'telegram' | 'facebook' | 'linkedin' | 'github';
 interface DeveloperProfile {
   name: string;
   photo: string;
+  phone: string;
+  email: string;
   links: Partial<Record<SocialPlatform, string>>;
 }
 
@@ -20,6 +22,8 @@ const DEVELOPERS: DeveloperProfile[] = [
   {
     name: 'Amanuel Solomon',
     photo: '/developers/amanuel-solomon.png',
+    phone: '+251 919 231 519',
+    email: 'solomonamanuel66@gmail.com',
     links: {
       telegram: 'https://t.me/amancil',
       facebook: 'https://facebook.com/aman.amani.568632/',
@@ -27,7 +31,7 @@ const DEVELOPERS: DeveloperProfile[] = [
       github: 'https://github.com/AMANI-BLU/',
     },
   },
-  { name: 'Kusse Halgete', photo: '/developers/kusse-halgete.jpg', links: {} },
+  { name: 'Kusse Halgete', photo: '/developers/kusse-halgete.jpg', phone: '+251 96 288 0743', email: 'ilmahalgete@gmail.com', links: {} },
 ];
 
 const SOCIAL_PLATFORMS: Array<{ id: SocialPlatform; label: string }> = [
@@ -52,6 +56,10 @@ function DeveloperCard({ profile }: { profile: DeveloperProfile }) {
       <div className="help-developer-copy">
         <h3>{profile.name}</h3>
         <p>{t('BruClinic developer')}</p>
+        <div className="help-developer-contact">
+          <a href={`tel:${profile.phone.replace(/[^\d+]/g, '')}`}><Phone size={13} aria-hidden="true" />{profile.phone}</a>
+          <a href={`mailto:${profile.email}`}><Mail size={13} aria-hidden="true" />{profile.email}</a>
+        </div>
         <div className="help-developer-socials" aria-label={`${profile.name} social profiles`}>
           {SOCIAL_PLATFORMS.map(platform => {
             const url = profile.links[platform.id];

@@ -12,6 +12,7 @@ import {
   RefreshCw, ShieldCheck, Upload,
 } from 'lucide-react';
 import { apiDownload, apiGet, apiPost } from '../api/client';
+import { notifyActionSuccess } from '../utils/actionFeedback';
 import { useAuth } from '../context/AuthContext';
 import { useClinic } from '../context/ClinicContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -161,7 +162,8 @@ export default function AdminBackup() {
         token,
       );
       setValidation(response.data);
-      setMessage({ type: 'success', text: response.message });
+      setMessage(null);
+      notifyActionSuccess(response.message);
       setFile(null);
       setConfirmation('');
       if (fileInput.current) fileInput.current.value = '';

@@ -23,6 +23,7 @@ import { apiGet, apiPatch, apiPost, apiDelete } from '../api/client';
 import ModalPortal from '../components/ModalPortal';
 import type { AuditLog, SecurityEvent, SystemConfig, HealthStatus, SecurityStats, BannedIp } from '../types';
 import { firstError, validateNumber, validateTextLength } from '../utils/validation';
+import { notifyActionSuccess } from '../utils/actionFeedback';
 import './SecurityCenter.css';
 
 // ── Types ─────────────────────────────────────────────────────────
@@ -374,7 +375,8 @@ export default function SecurityCenter() {
         // Keep the current browser session in sync with the setting just saved.
         localStorage.setItem('bruclinic:idle_lock_minutes', String(nextLockMinutes));
       }
-      setConfigMsg({ text: 'Configuration saved successfully.', type: 'success' });
+      setConfigMsg(null);
+      notifyActionSuccess('Configuration saved successfully.');
       await Promise.all([fetchConfig(), refreshMaintenance()]);
     } catch (err: unknown) {
       setConfigMsg({ text: err instanceof Error ? err.message : 'Save failed', type: 'error' });

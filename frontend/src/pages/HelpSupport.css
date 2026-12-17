@@ -9,11 +9,16 @@
 .help-developer-photo { width: 94px; height: 94px; flex: 0 0 94px; border: 1px solid var(--clr-border); border-radius: 50%; object-fit: cover; object-position: center 30%; background: var(--clr-bg-hover); }
 .help-developer-copy { min-width: 0; }
 .help-developer-copy h3 { margin: 0; color: var(--clr-text-primary); font-size: 0.94rem; font-weight: 700; }
-.help-developer-copy p { margin: 0.2rem 0 0.6rem; color: var(--clr-text-muted); font-size: 0.74rem; }
+.help-developer-copy p { margin: 0.2rem 0 0.45rem; color: var(--clr-text-muted); font-size: 0.74rem; }
+.help-developer-contact { display: grid; gap: 0.28rem; margin-bottom: 0.55rem; }
+.help-developer-contact a { display: inline-flex; align-items: center; gap: 0.4rem; width: fit-content; max-width: 100%; color: var(--clr-text-secondary); font-size: 0.72rem; text-decoration: none; overflow-wrap: anywhere; }
+.help-developer-contact a:hover { color: var(--clr-primary-400); }
 .help-developer-socials { display: flex; gap: 0.42rem; }
 .help-social-link { display: inline-grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid transparent; border-radius: 50%; color: #fff; transition: filter 130ms ease, transform 130ms ease; }
 .help-social-link:hover { color: #fff; filter: brightness(0.92); transform: translateY(-1px); }
-.help-social-link svg { width: 15px; height: 15px; fill: currentColor; }
+.help-social-link svg { width: 15px; height: 15px; }
+.help-social-telegram svg { fill: none; stroke: #fff; stroke-width: 2; }
+.help-social-facebook svg, .help-social-linkedin svg, .help-social-github svg { fill: #fff; }
 .help-social-telegram { background: #229ed9; }
 .help-social-facebook { background: #1877f2; }
 .help-social-linkedin { background: #0a66c2; }

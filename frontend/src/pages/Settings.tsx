@@ -8,6 +8,7 @@ import PasswordChangeForm from '../components/PasswordChangeForm';
 import PasswordField from '../components/PasswordField';
 import LoadingButton from '../components/LoadingButton';
 import { validatePassword } from '../utils/validation';
+import { notifyActionSuccess } from '../utils/actionFeedback';
 import { NavLink } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -216,15 +217,12 @@ export default function Settings() {
   const [defaultPasswordConfigured, setDefaultPasswordConfigured] = useState(false);
   const [defaultPasswordValue, setDefaultPasswordValue] = useState<string | null>(null);
   const [showDefaultPassword, setShowDefaultPassword] = useState(false);
-  const [defaultPasswordMessage, setDefaultPasswordMessage] = useState('');
   const [defaultPasswordError, setDefaultPasswordError] = useState('');
   const [savingDefaultPassword, setSavingDefaultPassword] = useState(false);
   const [savingProfilePicture, setSavingProfilePicture] = useState(false);
-  const [profileMessage, setProfileMessage] = useState('');
   const [profileError, setProfileError] = useState('');
   const [loginBackground, setLoginBackground] = useState<string | null>(null);
   const [savingLoginBackground, setSavingLoginBackground] = useState(false);
-  const [loginBackgroundMessage, setLoginBackgroundMessage] = useState('');
   const [loginBackgroundError, setLoginBackgroundError] = useState('');
 
   useEffect(() => {
@@ -248,7 +246,6 @@ export default function Settings() {
     event.preventDefault();
     if (savingDefaultPassword) return;
     setDefaultPasswordError('');
-    setDefaultPasswordMessage('');
     const passwordError = validatePassword(defaultPassword, 'Default password');
     if (passwordError) {
       setDefaultPasswordError(passwordError);
@@ -261,7 +258,7 @@ export default function Settings() {
       setDefaultPasswordConfigured(true);
       setDefaultPasswordValue(savedPassword);
       setDefaultPassword('');
-      setDefaultPasswordMessage(result.message);
+      notifyActionSuccess(result.message);
     } catch (error) {
       setDefaultPasswordError(error instanceof Error ? error.message : 'Could not update the default password.');
     } finally {
@@ -273,14 +270,13 @@ export default function Settings() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    setProfileMessage('');
     setProfileError('');
     setSavingProfilePicture(true);
     try {
       const avatarUrl = await resizeProfileImage(file);
       const result = await updateProfile({ avatarUrl });
       if (!result.success) throw new Error(result.error || 'Could not update your profile picture.');
-      setProfileMessage('Profile picture updated.');
+      notifyActionSuccess('Profile picture updated.');
     } catch (error) {
       setProfileError(error instanceof Error ? error.message : 'Could not update your profile picture.');
     } finally {
@@ -289,13 +285,12 @@ export default function Settings() {
   };
 
   const removeProfilePicture = async () => {
-    setProfileMessage('');
     setProfileError('');
     setSavingProfilePicture(true);
     try {
       const result = await updateProfile({ avatarUrl: null });
       if (!result.success) throw new Error(result.error || 'Could not remove your profile picture.');
-      setProfileMessage('Profile picture removed.');
+      notifyActionSuccess('Profile picture removed.');
     } catch (error) {
       setProfileError(error instanceof Error ? error.message : 'Could not remove your profile picture.');
     } finally {
@@ -307,14 +302,13 @@ export default function Settings() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    setLoginBackgroundMessage('');
     setLoginBackgroundError('');
     setSavingLoginBackground(true);
     try {
       const image = await resizeLoginBackground(file);
       const result = await apiPatch<{ data?: { image?: string | null } }>('/admin/login-background', { image }, token);
       setLoginBackground(result.data?.image || null);
-      setLoginBackgroundMessage('Login background updated.');
+      notifyActionSuccess('Login background updated.');
     } catch (error) {
       setLoginBackgroundError(error instanceof Error ? error.message : 'Could not update the login background.');
     } finally {
@@ -323,13 +317,12 @@ export default function Settings() {
   };
 
   const restoreLoginBackground = async () => {
-    setLoginBackgroundMessage('');
     setLoginBackgroundError('');
     setSavingLoginBackground(true);
     try {
       const result = await apiPatch<{ data?: { image?: string | null } }>('/admin/login-background', { image: null }, token);
       setLoginBackground(result.data?.image || null);
-      setLoginBackgroundMessage('Default login background restored.');
+      notifyActionSuccess('Default login background restored.');
     } catch (error) {
       setLoginBackgroundError(error instanceof Error ? error.message : 'Could not restore the default login background.');
     } finally {
@@ -429,7 +422,6 @@ export default function Settings() {
             )}
           </div>
           {profileError && <div className="alert alert-danger py-1 px-2 mt-2 mb-0" role="alert">{t(profileError)}</div>}
-          {profileMessage && <div className="alert alert-success py-1 px-2 mt-2 mb-0" role="status">{t(profileMessage)}</div>}
 
           <dl className="settings-details">
             <div><dt>{t('Username')}</dt><dd>{currentUser?.username || '—'}</dd></div>
@@ -472,7 +464,6 @@ export default function Settings() {
             </div>
             <small className="settings-note">{t('JPEG, PNG, or WebP. The image is resized before saving.')}</small>
             {loginBackgroundError && <div className="alert alert-danger py-1 px-2 mt-2 mb-0" role="alert">{t(loginBackgroundError)}</div>}
-            {loginBackgroundMessage && <div className="alert alert-success py-1 px-2 mt-2 mb-0" role="status">{t(loginBackgroundMessage)}</div>}
           </section>
         )}
 
@@ -533,7 +524,6 @@ export default function Settings() {
             </div>
 
             {defaultPasswordError && <div className="alert alert-danger py-2" role="alert">{t(defaultPasswordError)}</div>}
-            {defaultPasswordMessage && <div className="alert alert-success py-2" role="status">{t(defaultPasswordMessage)}</div>}
             <form onSubmit={saveDefaultPassword} noValidate>
               <label className="form-label" htmlFor="default-staff-password">{t('New default password')}</label>
               <PasswordField id="default-staff-password" className="form-control mb-3" autoComplete="new-password" value={defaultPassword} onChange={event => setDefaultPassword(event.target.value)} minLength={10} required />

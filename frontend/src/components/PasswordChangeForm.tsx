@@ -6,6 +6,7 @@ import { firstError, validatePassword, validateRequired, validateTextLength } fr
 import './PasswordChangeForm.css';
 import LoadingButton from './LoadingButton';
 import { useLanguage } from '../context/LanguageContext';
+import { notifyActionSuccess } from '../utils/actionFeedback';
 
 export default function PasswordChangeForm({ forced = false }: { forced?: boolean }) {
   const { changePassword, logout } = useAuth();
@@ -14,14 +15,12 @@ export default function PasswordChangeForm({ forced = false }: { forced?: boolea
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (saving) return;
     setError('');
-    setMessage('');
     const validationError = firstError(
       ...Object.values(validateRequired({ currentPassword, newPassword, confirmPassword }, {
         currentPassword: 'Current password',
@@ -46,7 +45,7 @@ export default function PasswordChangeForm({ forced = false }: { forced?: boolea
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
-    setMessage(result.message || 'Password changed successfully.');
+    notifyActionSuccess(result.message || 'Password changed successfully.');
   };
 
   return (
@@ -61,7 +60,6 @@ export default function PasswordChangeForm({ forced = false }: { forced?: boolea
         </div>
       </div>
       {error && <div className="alert alert-danger" role="alert">{t(error)}</div>}
-      {message && <div className="alert alert-success" role="status">{t(message)}</div>}
       <form onSubmit={submit} noValidate>
         <label className="form-label" htmlFor="password-current">{t('Current password')}</label>
         <PasswordField id="password-current" className="form-control mb-3" autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} required />

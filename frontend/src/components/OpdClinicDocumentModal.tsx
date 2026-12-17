@@ -5,6 +5,7 @@ import { cleanClinicalText, escapeHtml } from '../utils/clinicalText';
 import { formatDoctorName } from '../utils/doctorName';
 import { useClinic } from '../context/ClinicContext';
 import { useLanguage } from '../context/LanguageContext';
+import { notifyActionSuccess } from '../utils/actionFeedback';
 import type { ClinicDocument, NewClinicDocument } from '../types';
 import './OpdClinicDocumentModal.css';
 
@@ -159,7 +160,7 @@ export default function OpdClinicDocumentModal({
     try {
       const issued = await issueClinicDocument(input);
       setSavedDocuments(previous => [issued, ...previous.filter(document => document.id !== issued.id)]);
-      window.dispatchEvent(new CustomEvent('bruclinic:action-success', { detail: t('Clinic form issued and saved.') }));
+      notifyActionSuccess(t('Clinic form issued and saved.'));
       if (printWindow) writePrintDocument(issued, printWindow);
       else setPopupBlocked(true);
     } catch (cause) {

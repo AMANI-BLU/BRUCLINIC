@@ -22,6 +22,8 @@ import { useNotifications } from '../../context/NotificationContext';
 import { validateRequired } from '../../utils/validation';
 import LanguageSelect from '../LanguageSelect';
 import { normalizeDoctorName } from '../../utils/doctorName';
+import Swal from 'sweetalert2';
+import 'sweetalert2/dist/sweetalert2.min.css';
 
 interface NavItemDef {
   to: string;
@@ -82,11 +84,9 @@ export default function Layout({ children }: LayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
-  const [actionToast, setActionToast] = useState<string | null>(null);
   const [unreadMessages, setUnreadMessages] = useState<number>(0);
 
   const notifRef = useRef<HTMLLIElement>(null);
-  const actionToastTimer = useRef<number | null>(null);
 
   const isInitialSessionLocked = () => {
     if (typeof window === 'undefined') return false;
@@ -170,16 +170,18 @@ export default function Layout({ children }: LayoutProps) {
     const handleActionSuccess = (event: Event) => {
       const message = (event as CustomEvent<string>).detail;
       if (!message) return;
-      setActionToast(message);
-      if (actionToastTimer.current !== null) window.clearTimeout(actionToastTimer.current);
-      actionToastTimer.current = window.setTimeout(() => setActionToast(null), 3200);
+      void Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3200,
+        timerProgressBar: true,
+        customClass: { popup: 'bruclinic-swal-toast' },
+      }).fire({ icon: 'success', title: t(message) });
     };
     window.addEventListener('bruclinic:action-success', handleActionSuccess);
-    return () => {
-      window.removeEventListener('bruclinic:action-success', handleActionSuccess);
-      if (actionToastTimer.current !== null) window.clearTimeout(actionToastTimer.current);
-    };
-  }, []);
+    return () => window.removeEventListener('bruclinic:action-success', handleActionSuccess);
+  }, [t]);
 
   useEffect(() => {
     const refreshVisibleAlerts = () => {
@@ -507,7 +509,6 @@ export default function Layout({ children }: LayoutProps) {
       </main>
 
       <footer className="app-footer"><strong>BruClinic</strong> · Borana University Health Services · v2.0<span className="float-end d-none d-sm-inline">Borana University Clinic Management System</span></footer>
-      {actionToast && <div className="app-action-toast" role="status"><CheckCircle2 size={17} />{actionToast}</div>}
       <ConfirmModal
         isOpen={logoutConfirmOpen}
         title={t('Sign out of BruClinic?')}

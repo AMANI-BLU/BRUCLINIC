@@ -308,8 +308,10 @@ body.sidebar-collapse .app-shell .nav-item:hover .app-nav-tooltip {
 .app-footer strong { color: #343a40; }
 
 .app-sidebar-overlay { display: none; position: fixed; inset: 0; z-index: 1037; border: 0; background: rgba(0,0,0,0.48); }
-.app-action-toast { position: fixed; top: 4.25rem; right: 1rem; z-index: 1070; display: flex; align-items: center; gap: 0.55rem; max-width: min(26rem, calc(100vw - 2rem)); padding: 0.7rem 0.9rem; border: 1px solid rgba(25, 135, 84, 0.32); border-radius: 0.25rem; background: var(--clr-bg-surface); color: var(--clr-text-primary); box-shadow: var(--shadow-md); font-size: 0.8rem; animation: pageContentEnter 160ms ease-out both; }
-.app-action-toast svg { color: #198754; }
+.swal2-container.swal2-top-end { top: 4.25rem; }
+.swal2-popup.bruclinic-swal-toast { border: 1px solid var(--clr-border-hi); border-radius: 0.45rem; background: var(--clr-bg-surface); color: var(--clr-text-primary); box-shadow: var(--shadow-md); font-family: inherit; }
+.swal2-popup.bruclinic-swal-toast .swal2-title { color: var(--clr-text-primary); font-size: 0.82rem; font-weight: 600; }
+.swal2-popup.bruclinic-swal-toast .swal2-timer-progress-bar { background: var(--clr-primary-400); }
 
 .page-visit-skeleton { display: grid; gap: 1rem; padding: 0.25rem 0 1rem; }
 .page-skeleton-block { display: block; min-width: 0; border-radius: 0.25rem; background: linear-gradient(100deg, var(--clr-bg-hover) 30%, var(--clr-bg-surface) 50%, var(--clr-bg-hover) 70%); background-size: 220% 100%; animation: pageSkeletonShimmer 1.15s ease-in-out infinite; }

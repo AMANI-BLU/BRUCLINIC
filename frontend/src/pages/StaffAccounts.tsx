@@ -25,6 +25,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import ModalPortal from '../components/ModalPortal';
 import PasswordField from '../components/PasswordField';
 import LoadingButton from '../components/LoadingButton';
+import { notifyActionSuccess } from '../utils/actionFeedback';
 import './Patients.css';
 import './StaffAccounts.css';
 
@@ -207,10 +208,8 @@ export default function StaffAccounts() {
       });
 
       if (res.success && res.user) {
-        setToastMessage({
-          text: `Account created for ${res.user.name}.`,
-          type: 'success',
-        });
+        setToastMessage(null);
+        notifyActionSuccess(`Account created for ${res.user.name}.`);
         setShowCreateModal(false);
         setFormName('');
         setFormUsername('');
@@ -297,7 +296,8 @@ export default function StaffAccounts() {
       }
       setStaffList(previous => previous.map(user => user.id === savedUser.id ? savedUser : user));
       setEditTargetUser(null);
-      setToastMessage({ text: `Account updated for ${savedUser.name}.`, type: 'success' });
+      setToastMessage(null);
+      notifyActionSuccess(`Account updated for ${savedUser.name}.`);
       await loadData();
     } catch {
       setEditError('Could not communicate with the account service.');
@@ -318,10 +318,8 @@ export default function StaffAccounts() {
     try {
       const res = await updateStaffStatus(user.id, nextStatus);
       if (res.success) {
-        setToastMessage({
-          text: `${user.name} is now ${nextStatus ? 'active' : 'inactive'}.`,
-          type: 'success',
-        });
+        setToastMessage(null);
+        notifyActionSuccess(`${user.name} is now ${nextStatus ? 'active' : 'inactive'}.`);
         await loadData();
       } else {
         setToastMessage({ text: res.error || 'Failed to update status', type: 'error' });
@@ -337,10 +335,12 @@ export default function StaffAccounts() {
     setUnlockingId(user.id);
     try {
       const res = await unlockStaffAccount(user.id);
-      setToastMessage({
-        text: res.success ? `Sign-in lock cleared for ${user.name}.` : (res.error || 'Could not unlock this account.'),
-        type: res.success ? 'success' : 'error',
-      });
+      if (res.success) {
+        setToastMessage(null);
+        notifyActionSuccess(`Sign-in lock cleared for ${user.name}.`);
+      } else {
+        setToastMessage({ text: res.error || 'Could not unlock this account.', type: 'error' });
+      }
     } catch {
       setToastMessage({ text: 'Could not unlock this account.', type: 'error' });
     } finally {
@@ -392,10 +392,8 @@ export default function StaffAccounts() {
       );
       if (res.success) {
         setGeneratedPassword(res.generatedPassword || '');
-        setToastMessage({
-          text: `Password updated for ${resetTargetUser.name}.`,
-          type: 'success',
-        });
+        setToastMessage(null);
+        notifyActionSuccess(`Password updated for ${resetTargetUser.name}.`);
         if (!res.generatedPassword) setShowResetModal(false);
       } else {
         setResetError(res.error || 'Failed to reset password');
@@ -425,7 +423,8 @@ export default function StaffAccounts() {
     try {
       const res = await deleteStaffAccount(deleteTargetUser.id);
       if (res.success) {
-        setToastMessage({ text: `Staff account removed for ${deleteTargetUser.name}.`, type: 'success' });
+        setToastMessage(null);
+        notifyActionSuccess(`Staff account removed for ${deleteTargetUser.name}.`);
         await loadData();
       } else {
         setToastMessage({ text: res.error || 'Failed to delete account', type: 'error' });

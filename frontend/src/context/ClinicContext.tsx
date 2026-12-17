@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { ApiError, apiDelete, apiList, apiPatch, apiPost } from '../api/client';
+import { notifyActionSuccess } from '../utils/actionFeedback';
 import { useAuth } from './AuthContext';
 import { useMaintenance } from './MaintenanceContext';
 import { useNetwork } from './NetworkContext';
@@ -93,10 +94,6 @@ function labReferenceQueueSummary(orders: LabOrder[]): string {
   const ranges = orders.filter(order => order.referenceRange)
     .map(order => `${order.testName}: ${order.referenceRange}`).join(' | ');
   return ranges.length <= 90 ? ranges : 'See individual lab results';
-}
-
-function notifyActionSuccess(message: string) {
-  window.dispatchEvent(new CustomEvent('bruclinic:action-success', { detail: message }));
 }
 
 const ClinicContext = createContext<ClinicContextType | null>(null);

@@ -163,7 +163,6 @@ export default function ReceptionDashboard() {
           requestSource: 'Card Room',
           requestNotes: 'Patient admitted to Emergency from Reception.',
         });
-        window.dispatchEvent(new CustomEvent('bruclinic:action-success', { detail: t('Patient transferred to Emergency.') }));
       } else {
         await updateQueueItem(item.id, {
           stage: nextStage,

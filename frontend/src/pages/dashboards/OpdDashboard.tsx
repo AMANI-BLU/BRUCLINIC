@@ -498,7 +498,6 @@ export default function OpdDashboard() {
       });
       setFormError(null);
       setAssessmentSaved(true);
-      window.dispatchEvent(new CustomEvent('bruclinic:action-success', { detail: 'Assessment saved. The visit remains open for lab or pharmacy requests.' }));
     } catch (cause) {
       setAssessmentSaved(false);
       setFormError(cause instanceof Error ? cause.message : 'Could not save this assessment.');
@@ -579,7 +578,6 @@ export default function OpdDashboard() {
       setReferralPhysicalExam('');
       setReferralActionTaken('');
       setPrintedReferral(referralSlipData);
-      window.dispatchEvent(new CustomEvent('bruclinic:action-success', { detail: 'Patient referred outside successfully. Referral slip ready for printing.' }));
     } catch (cause) {
       setFormError(cause instanceof Error ? cause.message : 'Could not record this referral.');
     } finally {
@@ -610,7 +608,6 @@ export default function OpdDashboard() {
       });
       setFormError(null);
       setSelectedQueueItem(null);
-      window.dispatchEvent(new CustomEvent('bruclinic:action-success', { detail: 'Patient transferred to Emergency and Emergency staff notified.' }));
     } catch (cause) {
       setFormError(cause instanceof Error ? cause.message : 'Could not transfer the patient to Emergency.');
     }
